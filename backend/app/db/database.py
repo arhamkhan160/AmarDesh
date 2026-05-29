@@ -35,4 +35,4 @@ async def get_db():
             yield db
         except SQLAlchemyError:
             await db.rollback()
-            raise
+            raise
