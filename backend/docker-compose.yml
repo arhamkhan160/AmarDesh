@@ -1,0 +1,81 @@
+x-service-env: &service-env
+  env_file: .env
+  depends_on:
+    redis:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  # No local Postgres service — every service connects straight to Supabase
+  # via DATABASE_URL in .env (see README's "Database: Supabase" section).
+  # Migrations are applied to that Supabase project directly (SQL editor or
+  # psql), not auto-run here the way a local `db` container's
+  # docker-entrypoint-initdb.d used to.
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "9100:80"
+    depends_on:
+      - issues-service
+      - business-service
+      - rewards-service
+      - notification-service
+      - analytics-service
+
+  issues-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/issues-service/Dockerfile
+    ports:
+      - "8001:8000"
+
+  ai-engine-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/ai-engine-service/Dockerfile
+    # Internal only per §3 (no gateway route) — port published solely for
+    # local debugging, not required for the system to function.
+    ports:
+      - "8002:8000"
+
+  business-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/business-service/Dockerfile
+    ports:
+      - "8003:8000"
+
+  rewards-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/rewards-service/Dockerfile
+    ports:
+      - "8004:8000"
+
+  notification-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    ports:
+      - "8005:8000"
+
+  analytics-service:
+    <<: *service-env
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    ports:
+      - "8006:8000"
