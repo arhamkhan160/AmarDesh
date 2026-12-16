@@ -46,7 +46,8 @@ body = json.dumps({
 results = [post(token, body) for _ in range(LIMIT + 1)]
 codes = [code for code, _ in results]
 print("statuses:", codes)
-assert codes[:LIMIT] == [201] * LIMIT, f"expected {LIMIT} x 201, last body: {results[LIMIT - 1][1][:300]}"
+bad = next((i for i, c in enumerate(codes[:LIMIT]) if c != 201), None)
+assert bad is None, f"expected {LIMIT} x 201; call {bad + 1} got {codes[bad]}: {results[bad][1][:300]}"
 assert codes[LIMIT] == 429, f"expected 429 on call {LIMIT + 1}, got {codes[LIMIT]}: {results[LIMIT][1][:300]}"
 assert post("not-a-token", body)[0] == 401, "bad token was not rejected"
 print("rate limit e2e OK")

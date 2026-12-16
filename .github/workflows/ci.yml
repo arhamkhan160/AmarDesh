@@ -61,6 +61,8 @@ jobs:
         run: |
           # serves a sample photo for ai-engine to fetch
           docker run -d --name img --network ci -v "$PWD/frontend/public/img:/img:ro" python:3.11-alpine python -m http.server 8000 -d /img
+          # wait until it serves, or ai-engine's photo fetch fails and the first submits 500
+          for i in $(seq 30); do docker exec img wget -q -O /dev/null http://localhost:8000/issues/pothole.jpg && break; sleep 1; done
           docker run --rm --network ci -v "$PWD/backend/tests:/tests:ro" \
             -e SUPABASE_JWT_SECRET="$JWT_SECRET" -e MEDIA_URL=http://img:8000/issues/pothole.jpg \
             "ghcr.io/${GITHUB_REPOSITORY,,}-issues-service:$GITHUB_SHA" python /tests/e2e_rate_limit.py
