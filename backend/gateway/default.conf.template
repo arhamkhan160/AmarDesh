@@ -1,57 +1,61 @@
 # Rendered by the nginx image's envsubst step into /etc/nginx/conf.d/default.conf.
 # Only defined env vars are substituted, so nginx's own $upstream/$host stay as-is.
-#   docker compose: RESOLVER=127.0.0.11 (Docker DNS), SERVICE_HOST_SUFFIX empty
-#   Railway:        RESOLVER=[fd12::10],             SERVICE_HOST_SUFFIX=.railway.internal
+# *_UPSTREAM default to the compose service names (see Dockerfile); Render sets
+# them to each service's public https URL (render.yaml).
 
 # Using variables in proxy_pass (below) instead of static `upstream {}` blocks
 # forces nginx to re-resolve each service's hostname per-request rather than
 # caching the IP from whenever nginx itself started — otherwise a recreated
 # backend container (new IP, same hostname) leaves nginx silently forwarding
 # to a now-stale, possibly-reassigned IP.
-resolver ${RESOLVER} valid=10s;
+# NGINX_LOCAL_RESOLVERS: filled from /etc/resolv.conf by the image's entrypoint
+# (Docker DNS under compose, the platform's resolver elsewhere).
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
 
 server {
   listen ${PORT};
   listen [::]:${PORT};
   client_max_body_size 15m;
+  # https upstreams (Render): send SNI, and the upstream's own Host so its router finds it
+  proxy_ssl_server_name on;
 
   # ── issues-service (§12.1) ──
   location ~ ^/(categories|issues|review-queue|jurisdictions|media) {
-    set $upstream http://issues-service${SERVICE_HOST_SUFFIX}:8000;
+    set $upstream ${ISSUES_UPSTREAM};
     proxy_pass $upstream;
-    proxy_set_header Host $host;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization $http_authorization;
   }
 
   # ── business-service (§12.3) ──
   location ~ ^/(businesses|sponsorships|marketplace|ad-campaigns) {
-    set $upstream http://business-service${SERVICE_HOST_SUFFIX}:8000;
+    set $upstream ${BUSINESS_UPSTREAM};
     proxy_pass $upstream;
-    proxy_set_header Host $host;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization $http_authorization;
   }
 
   # ── rewards-service (§12.4) ──
   location ~ ^/(rewards|reward-catalog|leaderboards) {
-    set $upstream http://rewards-service${SERVICE_HOST_SUFFIX}:8000;
+    set $upstream ${REWARDS_UPSTREAM};
     proxy_pass $upstream;
-    proxy_set_header Host $host;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization $http_authorization;
   }
 
   # ── notification-service (§12.5) ──
   location ~ ^/(notifications|notification-preferences) {
-    set $upstream http://notification-service${SERVICE_HOST_SUFFIX}:8000;
+    set $upstream ${NOTIFICATION_UPSTREAM};
     proxy_pass $upstream;
-    proxy_set_header Host $host;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization $http_authorization;
   }
 
   # ── analytics-service (§12.6) ──
   location /analytics {
-    set $upstream http://analytics-service${SERVICE_HOST_SUFFIX}:8000;
+    set $upstream ${ANALYTICS_UPSTREAM};
     proxy_pass $upstream;
-    proxy_set_header Host $host;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization $http_authorization;
   }
 

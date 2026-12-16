@@ -1,0 +1,178 @@
+# Render Blueprint (free tier). Database lives on Supabase; frontend on GitHub Pages.
+# Free web services can't receive private-network traffic, so services and the
+# gateway talk over public https URLs. Render may add a suffix if a name is taken:
+# then fix the *_SERVICE_URL / *_UPSTREAM values in the dashboard.
+
+envVarGroups:
+  - name: amardesh-shared
+    envVars:
+      - key: INTERNAL_SERVICE_TOKEN  # service-to-service auth (x-internal-token)
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT  # the Dockerfiles run uvicorn on 8000
+        value: "8000"
+      - key: ISSUES_SERVICE_URL
+        value: https://amardesh-issues.onrender.com
+      - key: AI_ENGINE_SERVICE_URL
+        value: https://amardesh-ai-engine.onrender.com
+      - key: BUSINESS_SERVICE_URL
+        value: https://amardesh-business.onrender.com
+      - key: REWARDS_SERVICE_URL
+        value: https://amardesh-rewards.onrender.com
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://amardesh-notification.onrender.com
+      - key: ANALYTICS_SERVICE_URL
+        value: https://amardesh-analytics.onrender.com
+
+services:
+  - type: keyvalue
+    name: amardesh-redis
+    plan: free
+    region: singapore
+    ipAllowList: []  # private network only
+    maxmemoryPolicy: allkeys-lru
+
+  - type: web
+    name: amardesh-issues
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/issues-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: IMGBB_API_KEY
+        sync: false
+
+  - type: web
+    name: amardesh-ai-engine
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/ai-engine-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: amardesh-business
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/business-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: amardesh-rewards
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/rewards-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: amardesh-notification
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/notification-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: amardesh-analytics
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/services/analytics-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: amardesh-shared
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: amardesh-redis
+          property: connectionString
+      - key: DATABASE_URL  # Supabase session pooler string
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+  - type: web
+    name: amardesh-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/gateway/Dockerfile
+    dockerContext: ./backend/gateway
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "80"
+      - key: ISSUES_UPSTREAM
+        value: https://amardesh-issues.onrender.com
+      - key: BUSINESS_UPSTREAM
+        value: https://amardesh-business.onrender.com
+      - key: REWARDS_UPSTREAM
+        value: https://amardesh-rewards.onrender.com
+      - key: NOTIFICATION_UPSTREAM
+        value: https://amardesh-notification.onrender.com
+      - key: ANALYTICS_UPSTREAM
+        value: https://amardesh-analytics.onrender.com
