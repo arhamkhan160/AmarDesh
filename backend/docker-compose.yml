@@ -1,8 +1,5 @@
 x-service-env: &service-env
   env_file: .env
-  depends_on:
-    redis:
-      condition: service_started
   restart: unless-stopped
 
 services:
@@ -11,11 +8,6 @@ services:
   # Migrations are applied to that Supabase project directly (SQL editor or
   # psql), not auto-run here the way a local `db` container's
   # docker-entrypoint-initdb.d used to.
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
 
   gateway:
     build: ./gateway

@@ -7,7 +7,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql://postgres:postgres@db:5432/yourbd"
-    redis_url: str = "redis://redis:6379/0"
 
     supabase_jwt_secret: str = "dev-only-local-secret-change-me"
     supabase_jwks_url: str = ""

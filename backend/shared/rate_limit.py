@@ -1,21 +1,29 @@
-"""Redis-backed fixed-window rate limiting (§13 — per-account submission caps)."""
+"""Postgres-backed fixed-window rate limiting (§13 — per-account submission caps).
+
+Uses the rate_limits table (migrations/007_rate_limits.sql), so no Redis is needed.
+"""
 
 import time
 
-import redis.asyncio as redis
 from fastapi import Depends, HTTPException
 
 from shared.auth import CurrentUser, get_current_user
-from shared.config import get_settings
+from shared.db import acquire
 
-_redis: redis.Redis | None = None
+# Atomic under concurrency: ON CONFLICT DO UPDATE locks the row.
+_HIT = """
+insert into rate_limits (bucket, user_id, window_id, count) values ($1, $2, $3, 1)
+on conflict (bucket, user_id) do update set
+  count = case when rate_limits.window_id = excluded.window_id then rate_limits.count + 1 else 1 end,
+  window_id = excluded.window_id
+returning count
+"""
 
 
-def get_redis() -> redis.Redis:
-    global _redis
-    if _redis is None:
-        _redis = redis.from_url(get_settings().redis_url, decode_responses=True)
-    return _redis
+async def hit(bucket: str, user_id: str, window_seconds: int) -> int:
+    """Count one call for this user in the current window; return the window's total."""
+    async with acquire() as conn:
+        return await conn.fetchval(_HIT, bucket, user_id, int(time.time() // window_seconds))
 
 
 def rate_limit_for_user(bucket: str, limit: int, window_seconds: int):
@@ -26,13 +34,7 @@ def rate_limit_for_user(bucket: str, limit: int, window_seconds: int):
     30 uploads/hour)."""
 
     async def _dependency(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
-        window = int(time.time() // window_seconds)
-        key = f"ratelimit:{bucket}:{user.id}:{window}"
-        r = get_redis()
-        count = await r.incr(key)
-        if count == 1:
-            await r.expire(key, window_seconds)
-        if count > limit:
+        if await hit(bucket, str(user.id), window_seconds) > limit:
             raise HTTPException(status_code=429, detail="Rate limit exceeded, try again later")
         return user
 
