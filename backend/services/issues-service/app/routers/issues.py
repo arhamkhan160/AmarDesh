@@ -1,0 +1,126 @@
+from typing import Optional
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.dependencies import get_conn
+from app.repositories import issues_repo
+from app.schemas import DisputeCreate, FollowUpCreate, IssueCreate, IssueOut, StatusUpdate, VoteCreate
+from app.services import issue_service
+from shared.auth import CurrentUser, get_current_user, require_roles
+from shared.rate_limit import rate_limit_for_user
+
+router = APIRouter(tags=["issues"])
+
+REPORTS_PER_DAY = 20  # [tunable] §13
+VOTES_PER_DAY = 10  # [tunable] §13, matches §10.2's vote_cast cap
+
+
+def _redact_if_anonymous(issue: dict, viewer: CurrentUser) -> dict:
+    if issue.get("is_anonymous") and viewer.role != "admin" and issue.get("reporter_id") != viewer.id:
+        issue = dict(issue)
+        issue["reporter_id"] = None
+    return issue
+
+
+@router.post("/issues", response_model=IssueOut, status_code=201)
+async def create_issue(
+    payload: IssueCreate,
+    conn=Depends(get_conn),
+    reporter: CurrentUser = Depends(rate_limit_for_user("issue_submit", REPORTS_PER_DAY, 86400)),
+):
+    if reporter.role != "citizen":
+        raise HTTPException(status_code=403, detail="Only citizens submit issues")
+    issue = await issue_service.submit_issue(conn, reporter, payload)
+    return dict(issue)
+
+
+@router.get("/issues", response_model=list[IssueOut])
+async def list_issues(
+    jurisdiction_id: Optional[UUID] = Query(None),
+    status: Optional[str] = Query(None),
+    category_id: Optional[UUID] = Query(None),
+    assigned_authority_id: Optional[UUID] = Query(None),
+    conn=Depends(get_conn),
+    user: CurrentUser = Depends(get_current_user),
+):
+    effective_jurisdiction = jurisdiction_id
+    if user.role == "authority" and effective_jurisdiction is None:
+        effective_jurisdiction = user.jurisdiction_id
+
+    rows = await issues_repo.list_issues(
+        conn,
+        jurisdiction_id=effective_jurisdiction,
+        status=status,
+        category_id=category_id,
+        assigned_authority_id=assigned_authority_id,
+        viewer_id=user.id,
+        viewer_role=user.role,
+    )
+    return [_redact_if_anonymous(dict(r), user) for r in rows]
+
+
+@router.get("/issues/{issue_id}", response_model=IssueOut)
+async def get_issue(issue_id: UUID, conn=Depends(get_conn), user: CurrentUser = Depends(get_current_user)):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    return _redact_if_anonymous(dict(issue), user)
+
+
+@router.patch("/issues/{issue_id}/status", response_model=IssueOut)
+async def update_status(
+    issue_id: UUID,
+    body: StatusUpdate,
+    conn=Depends(get_conn),
+    user: CurrentUser = Depends(require_roles("authority", "admin")),
+):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    if user.role == "authority" and issue["jurisdiction_id"] != user.jurisdiction_id:
+        raise HTTPException(status_code=403, detail="Not in your jurisdiction")
+
+    updated = await issue_service.apply_status_transition(conn, issue, body.status.value, user, body.note)
+    return dict(updated)
+
+
+@router.post("/issues/{issue_id}/votes", status_code=204)
+async def vote_on_issue(
+    issue_id: UUID,
+    body: VoteCreate,
+    conn=Depends(get_conn),
+    voter: CurrentUser = Depends(rate_limit_for_user("vote_cast", VOTES_PER_DAY, 86400)),
+):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    await issue_service.cast_vote(conn, issue, voter, body.vote_type)
+
+
+@router.post("/issues/{issue_id}/follow-ups", status_code=201)
+async def add_follow_up(
+    issue_id: UUID,
+    body: FollowUpCreate,
+    conn=Depends(get_conn),
+    reporter: CurrentUser = Depends(get_current_user),
+):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    follow_up = await issue_service.add_follow_up(conn, issue, reporter, body.media_url, body.note)
+    return dict(follow_up)
+
+
+@router.post("/issues/{issue_id}/disputes", status_code=201)
+async def dispute_issue(
+    issue_id: UUID,
+    body: DisputeCreate,
+    conn=Depends(get_conn),
+    citizen: CurrentUser = Depends(get_current_user),
+):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    if issue is None:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    dispute = await issue_service.add_dispute(conn, issue, citizen, body.reason)
+    return dict(dispute)

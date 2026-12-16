@@ -1,5 +1,6 @@
-// Mirrors backend/app/db/models/models.py (IssueCategory, IssueStatus, AddressType).
-// ponytail: mock data until the FastAPI issue endpoints exist; swap SEED for fetch('/api/issues').
+// ponytail: mock data from the old single-app models. The issues-service now uses different
+// statuses and table-driven categories (backend/migrations/002_issues_service.sql); align these
+// when SEED is swapped for the issues-service API.
 
 export const CATEGORIES = {
   pothole: 'Pothole',

@@ -1,7 +1,6 @@
 // Boundary-value tests for the pure logic in src/app/data.js. Run: npm run test:unit
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { CATEGORIES, STATUSES, SEED, timeAgo, sevLevel } from '../../src/app/data.js'
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString()
@@ -40,11 +39,4 @@ test('seed data is valid', () => {
     assert.ok(i.title.length > 0 && i.title.length <= 255, `${i.id} title length`)
     assert.ok(i.updates.length >= 1 && i.updates[0].by === 'Reporter', `${i.id} first update`)
   }
-})
-
-test('frontend enums match backend models', () => {
-  const py = readFileSync(new URL('../../../backend/app/db/models/models.py', import.meta.url), 'utf8')
-  const members = (cls) => [...py.match(new RegExp(`class ${cls}\\b[\\s\\S]*?(?=\\nclass )`))[0].matchAll(/^\s+(\w+)\s*=\s*"/gm)].map((m) => m[1])
-  assert.deepEqual(Object.keys(CATEGORIES), members('IssueCategory'))
-  assert.deepEqual(Object.keys(STATUSES), members('IssueStatus'))
 })

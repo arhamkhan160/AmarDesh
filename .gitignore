@@ -63,3 +63,5 @@ staticfiles/
 # --- Misc ---
 *.bak
 *.tmp
+!.env.example
+postgres-data/
