@@ -1,6 +1,32 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "preview", "runtimeExecutable": "npx", "cwd": "frontend", "runtimeArgs": ["vite", "preview", "--port", "4173", "--strictPort"], "port": 4173 }
+    {
+      "name": "preview",
+      "runtimeExecutable": "npx",
+      "cwd": "frontend",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "frontend-live",
+      "runtimeExecutable": "npx",
+      "cwd": "frontend",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "livetest",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    }
   ]
 }

@@ -301,3 +301,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ad *, .ad *::before, .ad *::after { animation: none !important; transition: none !important; }
 }
+
+/* Live mode: sign-in and loading screens */
+.ad-gate { grid-template-rows: none; place-content: center; justify-items: center; gap: var(--s-6); padding: var(--s-8) var(--s-5); }
+.ad-signin { grid-template-columns: 1fr; width: min(400px, 100%); }
+.ad-signin .link { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }

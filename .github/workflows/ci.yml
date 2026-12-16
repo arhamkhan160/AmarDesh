@@ -96,6 +96,13 @@ jobs:
       - run: npm install
       - run: npm run test:unit
       - run: npm run build
+        # Live mode for the Pages build: repository variables (Settings > Secrets and variables >
+        # Actions > Variables). All three are public values; unset = sample-data mode.
+        # Playwright still runs on the dev server, without them, in sample-data mode.
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
