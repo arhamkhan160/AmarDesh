@@ -306,3 +306,9 @@
 .ad-gate { grid-template-rows: none; place-content: center; justify-items: center; gap: var(--s-6); padding: var(--s-8) var(--s-5); }
 .ad-signin { grid-template-columns: 1fr; width: min(400px, 100%); }
 .ad-signin .link { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+/* Admin People page (live mode) */
+.ad-people select { font: inherit; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm, 8px); background: var(--bg); color: var(--ink); }
+.ad-people__email { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.ad-people__none { color: var(--muted); }
+.ad-people button:disabled { opacity: .45; cursor: not-allowed; }

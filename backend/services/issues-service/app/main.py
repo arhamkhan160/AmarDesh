@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.routers import categories, issues, jurisdictions, media, review_queue
+from app.routers import categories, issues, jurisdictions, media, review_queue, users
 from shared.db import close_pool, init_pool
 from shared.logging_config import setup_logging
 
@@ -23,6 +23,7 @@ app.include_router(jurisdictions.router)
 app.include_router(issues.router)
 app.include_router(review_queue.router)
 app.include_router(media.router)
+app.include_router(users.router)
 
 
 @app.get("/healthz")

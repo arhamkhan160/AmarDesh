@@ -11,6 +11,12 @@ router = APIRouter(tags=["jurisdictions"])
 
 
 @router.get("/jurisdictions", response_model=list[JurisdictionOut])
-async def list_jurisdictions(parent_id: Optional[UUID] = Query(None), conn=Depends(get_conn)):
+async def list_jurisdictions(
+    parent_id: Optional[UUID] = Query(None),
+    all: bool = Query(False, description="Every jurisdiction, wards included"),
+    conn=Depends(get_conn),
+):
+    if all:
+        return [dict(r) for r in await conn.fetch("select * from jurisdictions order by name")]
     rows = await jurisdictions_repo.list_jurisdictions(conn, parent_id)
     return [dict(r) for r in rows]

@@ -52,13 +52,16 @@ const LABEL = {
 }
 
 let cats = []
+let wardList = []
 // Category fields per slug, for the report form.
 export const categoryForms = () => cats
+export const wardsList = () => wardList
 
 // Everything the app needs after sign-in: who you are and the issues you can see.
 export async function loadAll() {
-  const [me, categories, wards, raw] = await Promise.all([call('/me'), call('/categories'), call('/jurisdictions'), call('/issues')])
+  const [me, categories, wards, raw] = await Promise.all([call('/me'), call('/categories'), call('/jurisdictions?all=true'), call('/issues')])
   cats = categories
+  wardList = wards
   // ponytail: CATEGORIES is shared module state the views read; swap its contents for the API's.
   for (const k of Object.keys(CATEGORIES)) delete CATEGORIES[k]
   for (const c of categories) CATEGORIES[c.slug] = c.name
@@ -103,3 +106,7 @@ export async function moveIssue(issue, to, note) {
   }
   return call(`/issues/${issue.id}/status`, { method: 'PATCH', body: { status: to, note } })
 }
+
+// Admin People page.
+export const listUsers = () => call('/users')
+export const setUserRole = (id, role, jurisdiction_id) => call(`/users/${id}/role`, { method: 'PATCH', body: { role, jurisdiction_id } })

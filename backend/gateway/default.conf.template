@@ -31,7 +31,7 @@ server {
   if ($request_method = OPTIONS) { return 204; }
 
   # ── issues-service (§12.1) ──
-  location ~ ^/(me|categories|issues|review-queue|jurisdictions|media)(/|$) {
+  location ~ ^/(me|users|categories|issues|review-queue|jurisdictions|media)(/|$) {
     set $upstream ${ISSUES_UPSTREAM};
     proxy_pass $upstream;
     proxy_set_header Host $proxy_host;
