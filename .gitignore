@@ -1,12 +1,67 @@
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Python / FastAPI backend ---
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+.env
 .venv/
 venv/
-.env
-!.env.example
-*.log
-.pytest_cache/
+env/
+pip-wheel-metadata/
+*.egg-info/
+dist/
+build/
+.eggs/
 .mypy_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# FastAPI / Uvicorn logs
+*.log
+
+# Alembic / migrations cache
+alembic/*.ini~
+alembic/versions/__pycache__/
+
+# --- Node / React (Vite) frontend ---
 node_modules/
-.DS_Store
+dist/
+.build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# --- Docker / Containers ---
+docker-data/
+postgres_data/
+*.pid
+
+# --- Assets and uploads ---
+uploads/
+*.sqlite3
+media/
+staticfiles/
+
+# --- Misc ---
+*.bak
+*.tmp
+!.env.example
 postgres-data/

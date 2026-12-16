@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sage" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AmarDesh: street issue reporting for citizens and city offices</title>
+<meta name="description" content="Report potholes, rubbish, flooding and broken streetlights with a photo and a pinned spot, then follow each report until the ward office marks it fixed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AmarDesh: street issue reporting for citizens and city offices">
+<meta property="og:description" content="Photograph a street problem, pin it and follow it until the ward office fixes it.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b3b2c">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> : add once the domain is known -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f4ea; --p-surface: #ece7d6; --p-ink: #0b3b2c; --p-muted: #4c5f56;
+  --p-accent: #f5c518; --p-accent-ink: #111111; --p-action: #0b3b2c; --p-action-ink: #f7f4ea;
+  --p-inv-bg: #0b3b2c; --p-inv-surface: #1e4737; --p-inv-ink: #f7f4ea; --p-inv-muted: #a8b4a8;
+  --p-inv-accent: #f5c518; --p-inv-accent-ink: #111111; --p-inv-action: #f5c518; --p-inv-action-ink: #111111;
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --font-text: "Familjen Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --red: #c8102e;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/assets/ui/search/fragment.css">
+<link rel="stylesheet" href="/assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
+<style>
+  /* app-frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  #features .panel { --p-h: 336px; }
+  /* close-word: the name from line to line, hand-set */
+  .close__word { font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 4.14); line-height: 1.05; margin-bottom: var(--s-6); white-space: nowrap; }
+  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 288px; } }
+  @media (max-width: 639px) { #features .panel { --p-h: 160px; } }
+  /* the statement with its diagram (one screen) */
+  /* hero split: the phone on the lit ground (sections-library.md: a .device 280x570, 8px bezel, radius 32) */
+  .hero--split .hero__media { position: relative; display: grid; place-items: start center; padding: var(--s-5) 0 0; background: var(--ground-bg); border-radius: var(--r-lg); overflow: hidden; }
+  .device.ui { width: 280px; height: 570px; border: 8px solid #0b3b2c; border-radius: 32px; overflow: hidden; box-shadow: none; background: var(--bg); display: flex; flex-direction: column; }
+  .device .ui-chat__body { flex: 1; }
+  .hero__media > .loop-pause { --ink: var(--ground-ink); }
+  @media (max-width: 1023px) { .hero--split .hero__media { place-items: start center; padding: var(--s-5) 0 0; } }
+  @media (max-width: 1279px) { .hero--split .hero__media .ly-float { display: none; } }
+  #map .mo-lt__sub { color: var(--ink); max-width: 56ch; margin-top: var(--s-5); }
+  @media (max-width: 379px) { .nav__actions .btn--primary { display: none; } }
+  #report .frame--split { --ratio: 100%; }
+  @media (max-width: 1023px) { #report .frame--split { --ratio: 52%; } }
+  @media (max-width: 639px) { #report .frame--split { --ratio: 64%; } #features .panel { --p-h: 150px; } #features-h .muted { display: none; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #features .grid > .card { grid-column: 1 / -1; } #features .panel { --p-h: 196px; } }
+  .faq__visual { --p-h: 420px; margin-top: var(--s-6); border-radius: var(--r-lg); }
+  .faq__chips .ui-chip.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .faq__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+  @media (max-width: 1023px) { .faq__visual { --p-h: 156px; } }
+  @media (max-width: 639px) { .faq__visual { --p-h: 440px; } #questions .wrap > .grid { height: 100%; align-content: space-between; } }
+  #map .mo-lt__type { font-size: clamp(56px, 9vw, 130px); max-width: none; }
+  #map .map__dg { --p-h: clamp(200px, 16vw, 232px); margin-top: var(--s-7); border-radius: var(--r-lg); }
+    @media (max-width: 639px) { #map .mo-lt__type { font-size: clamp(48px, 16vw, 96px); } #map .map__dg { --p-h: 300px; } }
+</style>
+</head>
+<body>
+<!-- type: software (civic issue reporting app; page type software, site-kind software)
+     deal: hero split (a phone: the reporter's thread with the ward office), nav nav-centre, close close-word,
+     footer footer-statement, rhythm surface-pairs, buttons solid, mark initial, palette white-mint-tiles,
+     type familjen, radius round, ground sky; effect gradient-mesh in the one [data-visual] frame (#report)
+     moments: liquid-type in #map (the statement: duplicates join into one issue) -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">A</span>AmarDesh</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#issues">Issues</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#report">Reporting</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="app/">Sign in</a>
+      <a class="btn btn--primary" href="app/#report">Report an issue</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Street issue reports for citizens</h1>
+        <p class="hero__lead">Photograph a pothole, a full bin or a flooded lane. AmarDesh pins the spot and tracks the fix. 9 issue types, one map.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="app/#report">Report an issue<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="app/#map">See the issue map</a></div>
+      </div>
+      <div class="hero__media span-6 start-7" data-ui-pause-host>
+        <div class="ui ui-chat device" data-ui="chat" role="img" aria-label="AmarDesh on a phone: a reporter's pothole report and the Ward 4 office's reply that a road crew is booked" data-ui-loop>
+              <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Issue 2041</div><span class="ui-chat__online">In progress</span><span class="ui-spacer"></span></div>
+              <div class="ui-chat__body">
+                <div class="ui-chat__day">Today, 7:40</div>
+                <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Pothole in the left lane by the Mirpur 10 bus stop. Photo and pin attached.</span></div>
+                <div class="ui-msg ui-msg--bot" data-chat-a>
+                  <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                  <span class="ui-msg__col">
+                    <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-chat__answer">Ward 4 office: two more people reported this spot. A road crew is booked for <b>Thursday</b>.</span>
+                    <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8.5" rx="1.5"/><circle cx="8" cy="8.2" r="2.2"/></svg>3 photos</span><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg>High</span></span>
+                  </span>
+                </div>
+                <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Thank you. I pass it every morning.</span></div>
+                <div class="ui-chat__day">Status changed to In progress</div>
+                <div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">You will get a message when the crew marks it resolved.</span></span></div>
+              </div>
+              <div class="ui-chat__input"><span class="ui-chat__ph">Write to the office</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        </div>
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Ward 4 office</span><span>2 min ago</span></div>
+          <div class="ly-float__title">Pothole moved to In progress</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="issues" aria-labelledby="issues-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="issues-h">Every open report, with its photo and place</h2></div>
+        <div class="span-6 start-7 stack-4">
+          <p>A ward office sees new reports in one list, opens the one it owns, answers the person who sent it and sets the status.</p>
+          <p><a class="link" href="app/">See the issue list</a></p>
+        </div>
+      </div>
+        <div class="ui app fill" role="img" aria-label="The AmarDesh issue list beside an open rubbish report and the ward office's reply" data-ui-pause-host>
+          <div class="app__pane app__pane--list">
+            <div class="ui ui-panel ui-win" data-ui="window" data-open="Pending" data-work="In progress" data-done="Resolved">
+              <div class="ui-win__bar">
+                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="ui-win__crumb">Ward 4 <i>/</i> <b>All issues</b></span>
+                <span class="ui-spacer"></span>
+                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+              </div>
+              <div class="ui-win__body">
+                <nav class="ui-win__side" aria-hidden="true">
+                  <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Pending<em>38</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>In progress<em>12</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Resolved</span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Rejected</span>
+                  <span class="ui-win__label">Views</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Roads</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Waste</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Water</span>
+                </nav>
+                <div class="ui-win__main">
+                  <div class="ui-win__cols" aria-hidden="true"><span>Area</span><span>Issue</span><span>Status</span><span>Age</span></div>
+                  <ul class="ui-win__rows">
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PH</span><span class="ui-win__who">Mirpur 10</span><span class="ui-win__sub">Pothole by the bus stop · 3 reports</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">4m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GB</span><span class="ui-win__who">Dhanmondi</span><span class="ui-win__sub">Rubbish pile on the corner</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">9m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">LT</span><span class="ui-win__who">Farmgate</span><span class="ui-win__sub">Streetlight out three nights</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">14m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">WL</span><span class="ui-win__who">Uttara</span><span class="ui-win__sub">Water leak under the footpath</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">31m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TR</span><span class="ui-win__who">Mohammadpur</span><span class="ui-win__sub">Fallen tree across one lane</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">1h</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">FL</span><span class="ui-win__who">Badda</span><span class="ui-win__sub">Flooded lane after rain</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">2h</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">RD</span><span class="ui-win__who">Gulshan</span><span class="ui-win__sub">Broken road edge by a school</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">3h</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GB</span><span class="ui-win__who">Banani</span><span class="ui-win__sub">Bins not emptied for a week</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">4h</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DR</span><span class="ui-win__who">Tejgaon</span><span class="ui-win__sub">Open drain cover on the footpath</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">5h</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PH</span><span class="ui-win__who">Rampura</span><span class="ui-win__sub">Potholes along the main road</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">6h</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="app__pane app__pane--open" data-ui-loop>
+            <div class="ui ui-panel ui-chat" data-ui="chat">
+              <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Rubbish pile · Dhanmondi</div><span class="ui-chat__online">In progress</span><span class="ui-spacer"></span></div>
+              <div class="ui-chat__body">
+                <div class="ui-chat__day">Today, 9:12</div>
+                <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Rubbish pile on the corner by the school gate. It has not been collected since Sunday.</span></div>
+                <div class="ui-msg ui-msg--bot" data-chat-a>
+                  <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                  <span class="ui-msg__col">
+                    <span class="ui-chat__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-chat__answer">Thank you. A waste crew is on the way and will clear it <b>this afternoon</b>.</span>
+                    <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8.5" rx="1.5"/><circle cx="8" cy="8.2" r="2.2"/></svg>1 photo</span><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg>Severity: medium</span></span>
+                  </span>
+                </div>
+                <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Thank you. I will check it after school.</span></div>
+                <div class="ui-chat__day">Status changed to In progress</div>
+              </div>
+              <div class="ui-chat__input"><span class="ui-chat__ph">Write to the reporter</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="section" id="map" data-moment="liquid-type" aria-labelledby="map-h">
+    <div class="wrap">
+      <h2 class="mo-lt__type" id="map-h">One issue per pothole</h2>
+      <p class="mo-lt__sub">When several people photograph the same spot, their reports join into one issue. The ward office fixes it once, and every reporter hears back.</p>
+      <div class="panel map__dg"><div class="dg" data-diagram><script type="application/json">{"layout":"fanin","alt":"Three reports of one flooded lane join into one issue, which goes to the Ward 4 office.","sources":[{"label":"Report","icon":"ui:camera","sub":"7:40"},{"label":"Report","icon":"ui:camera","sub":"8:05"},{"label":"Report","icon":"ui:camera","sub":"8:12"}],"target":{"label":"Issue 2041","icon":"ui:map-pin"},"then":{"label":"Ward 4 office","icon":"ui:building","meta":"assigned"}}</script></div></div>
+    </div>
+  </section>
+
+  <section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What happens to a report. <span class="muted">From the photo to the fix.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row span-6 m-nolift">
+            <h3>Finds issues on your street</h3>
+            <p>Search by area or problem, and follow an issue already open.</p>
+            <div class="panel panel--flush">
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:24px">
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__field">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <span class="ui-search__q"><span data-search-q>pothole mirpur</span><i class="ui-search__caret"></i></span>
+                  </div>
+                  <div class="ui-search__group">Open issues</div>
+                  <ul class="ui-search__list" data-search-list>
+                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><span class="ui-search__t">Bus stop <b>pothole</b></span><span class="ui-search__m"><b>Mirpur</b> 10</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><span class="ui-search__t">Stadium road <b>pothole</b>s</span><span class="ui-search__m"><b>Mirpur</b> 2</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-search__t">Road edge repaired</span><span class="ui-search__m"><b>Mirpur</b> 1</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row span-6 m-nolift">
+            <h3>Scores how urgent each issue is</h3>
+            <p>A severity score on every issue lets crews fix the worst first.</p>
+            <div class="panel panel--flush">
+              <div class="stage stage--fade-b"><div class="at-corner" style="--ax:32px;--ay:40px">
+                <div class="ui ui-panel ui-stat" data-ui="stat" data-from="18" data-to="23">
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top"><span class="ui-stat__label">High-severity issues, Ward 4</span><span class="ui-stat__range">Last 14 days</span></div>
+                    <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>23</span><span class="ui-stat__sub">9 on main roads</span></div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                      <g class="ui-stat__bars"><rect rx="3" x="0.00" y="70" width="21.14" height="50"/><rect rx="3" x="29.14" y="62" width="21.14" height="58"/><rect rx="3" x="58.29" y="74" width="21.14" height="46"/><rect rx="3" x="87.43" y="55" width="21.14" height="65"/><rect rx="3" x="116.57" y="60" width="21.14" height="60"/><rect rx="3" x="145.71" y="44" width="21.14" height="76"/><rect rx="3" x="174.86" y="52" width="21.14" height="68"/><rect rx="3" x="204.00" y="40" width="21.14" height="80"/><rect rx="3" x="233.14" y="48" width="21.14" height="72"/><rect rx="3" x="262.29" y="36" width="21.14" height="84"/><rect rx="3" x="291.43" y="42" width="21.14" height="78"/><rect rx="3" x="320.57" y="30" width="21.14" height="90"/><rect rx="3" x="349.71" y="34" width="21.14" height="86"/><rect rx="3" x="378.86" y="24" width="21.14" height="96"/></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>Nov 30</span><span>Dec 7</span><span>Today</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-6 m-nolift">
+          <h3>Sends every status change</h3>
+          <p>Pending, in progress, resolved or rejected: the reporter hears each step from the office.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Pothole: In progress<time>now</time></span><span class="ui-note__body">Mirpur 10, crew on Thursday</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Flooded lane: Resolved<time>2h</time></span><span class="ui-note__body">Drain cleared by the ward office</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Joined issue 2041<time>5h</time></span><span class="ui-note__body">2 others reported this spot</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row span-6 m-nolift">
+          <h3>Watches the places you save</h3>
+          <p>Save home, office or a temporary address and see each new issue reported near them.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head"><div class="ui-title">Alerts for my saved places</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>3 of 4 on</div></div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Home</span><span class="ui-tg__sub">Mirpur 10</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near home" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Office</span><span class="ui-tg__sub">Motijheel</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near the office" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Temporary</span><span class="ui-tg__sub">Uttara</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Alerts near the temporary address" tabindex="-1"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Shelter</span><span class="ui-tg__sub">Kamrangirchar</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near the shelter" tabindex="-1"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="report" aria-labelledby="report-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="report-h">A report is a photo and a pin</h2>
+          <p class="t-lead">Take a photo, let your phone place the pin, pick a category and add one line. AmarDesh checks it against open issues nearby before the office sees it.</p>
+          <ul class="stack-2">
+            <li>Nine categories, from potholes to fire</li>
+            <li>The spot from your phone's location</li>
+            <li>Every report you sent, on your account</li>
+          </ul>
+          <p><a class="link" href="app/#report">Open the report form</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7" data-visual data-fx="gradient-mesh" data-fx-seed="12" data-fx-palette='{"bg":"#0b3b2c","surface":"#1e4737","ink":"#f7f4ea","muted":"#a8b4a8","accent":"#f5c518"}' data-fx-params='{"speed":0.04,"calm":0.45,"calmX":0.5,"calmY":0.4}'>
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px">
+            <div class="ui ui-panel faq__cats" role="img" aria-label="The report form's category picker with its nine categories, Pothole picked">
+              <div class="ui-head"><div class="ui-title">Category</div><span class="ui-spacer"></span><div class="ui-meta">9 types</div></div>
+              <div class="faq__chips"><span class="ui-chip is-on">Pothole</span><span class="ui-chip">Garbage</span><span class="ui-chip">Flood</span><span class="ui-chip">Broken light</span><span class="ui-chip">Broken road</span><span class="ui-chip">Water leak</span><span class="ui-chip">Fallen tree</span><span class="ui-chip">Fire</span><span class="ui-chip">Other</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions" style="--hm: 2" aria-labelledby="questions-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="questions-h">Questions</h2>
+          <p class="muted">What people ask before their first report.</p>
+          <p><a class="link" href="mailto:hello@amardesh.example">Email the AmarDesh team</a></p>
+          <div class="panel faq__visual">
+            <div class="stage"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:calc(50% - 96px);--ay-sm:24px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist" role="img" aria-label="Issue 2041's status steps: Pending and In progress done, Resolved next">
+                <div class="ui-checks__head"><div class="ui-title">Issue 2041</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 3</div></div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.66"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Pending</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">In progress</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Resolved</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Which issue types can I report?</h3><p>Potholes, rubbish, flooding, broken streetlights, broken roads, water leaks, fallen trees and fire. Anything else goes under Other.</p></div>
+          <div class="faq__item"><h3>Is AmarDesh for emergencies?</h3><p>No. For a fire or anyone in danger, call the emergency services first, then report it here.</p></div>
+          <div class="faq__item"><h3>What if the issue is already reported?</h3><p>Your report joins the open issue as a duplicate, and you get the same status updates.</p></div>
+          <div class="faq__item"><h3>What do the four issue statuses mean?</h3><p>Pending: received. In progress: an office is working on it. Resolved: fixed. Rejected: not a public issue, or too little detail.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Report the next pothole you pass</h2><p class="t-lead">A photo and a pin are enough to start.</p></div>
+        <a class="btn btn--primary" href="app/#report">Report an issue<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">AmarDesh</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top">AmarDesh</a>
+          <p class="footer__lede">Street issue reports from citizens to the offices that fix them.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#issues">Issues</a></li><li><a href="#features">Features</a></li><li><a href="#report">Reporting</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>App</h3><ul><li><a href="app/#issues">Issue list</a></li><li><a href="app/#map">Issue map</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="app/">Sign in</a></li><li><a href="app/#mine">Your reports</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">Questions</a></li><li><a href="mailto:hello@amardesh.example">Email us</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AmarDesh</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+<script type="module" src="/assets/diagrams/mount.js"></script>
+</body>
+</html>

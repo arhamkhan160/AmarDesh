@@ -15,3 +15,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /tmp/pgvector \
     && apt-get purge -y --auto-remove build-essential postgresql-server-dev-15 git \
     && rm -rf /var/lib/apt/lists/*
+
+# Applied in name order on first start (empty data dir). Build with context backend/:
+#   docker build -f db/Dockerfile .
+COPY migrations/ /docker-entrypoint-initdb.d/
+# Subfolder: a mounted volume root (e.g. Railway's) holds lost+found, which initdb refuses.
+ENV PGDATA=/var/lib/postgresql/data/pgdata

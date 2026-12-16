@@ -1,0 +1,147 @@
+consistency  D:\project\AmarDesh\AmarDesh\frontend\dist\index.html
+--quick: not checked: scroll-linked (stepping), scroll-reveal (the reveal walk; IntersectionObserver reveals are read), hover-spill, hidden-visual, loop-pause, forms, reduced-motion, the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion), hover-move. Still told: IntersectionObserver reveals (scroll-reveal), held sections (pinned) and CSS scroll timelines (scroll-linked); faults inside held or [data-big-scene] sections are WARNs
+
+1440x900  10 screens  2 FAIL  19 WARN
+  FAIL button-styles   div.wrap > div.hero-text.grid > div.span-3.start-10 > a.btn.btn--primary  "Report an issue"
+       one button style (pill, fill #dafa9c) in 2 heights: 44, 64px ("Report an issue" 64px, "Report an issue" 44px)  [1440-01-button-styles.jpg]
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL same-action     header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Report an issue"
+       "Report an issue" appears 3 times in different looks: 44px and 64px tall, labels at 16px and 20px  [1440-02-same-action.jpg]
+       fix: draw one action the same way everywhere (only the nav copy may be one size smaller)
+  WARN nav             header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo  "A AmarDesh"
+       the nav is lopsided: its first item starts 7px inside the content's edge (80px), while its last ends on the other edge  [1440-03-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN scroll-reveal   section#map > div.wrap > div.panel.map__dg > div.dg  "Report 7:40 Report 8:05 Report 8:12 Issu"
+       starts "color" (0.9 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--card:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-14-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN copy-headings   div.grid.grid--top > div.faq.span-6 > div.faq__item:nth-of-type(2) > h3  "Is AmarDesh for emergencies?"
+       "Is AmarDesh for emergencies?" names no product, part, place or section (the one brand line a page may have)  [1440-17-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  WARN copy-headings   div.wrap > div.grid > article.card.card--row:nth-of-type(1) > h3  "Sends every status change"
+       the card title "Sends every status change" names no product, part, place or section (2 card titles like it) (and 1 more like it: "Watches the places you s")  [1440-15-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  WARN text-contrast   div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(5) > span.ui-avatar  "TR"
+       31 lines of text in drawn mocks read under 4.5:1 (9 colour pairs), the worst "TR" in #b3807f on #4b3838 at 3.28:1  [1440-10-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN nav-labels      header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo  "A AmarDesh"
+       "A AmarDesh" opens a section headed "Street issue reports for citizens"  [1440-04-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link  "Issues"
+       "Issues" opens a section headed "Every open report, with its photo and place"  [1440-05-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link  "Features"
+       "Features" opens a section headed "What happens to a report. From the photo to the fi"  [1440-06-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "Reporting"
+       "Reporting" opens a section headed "A report is a photo and a pin"  [1440-07-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Report an issue"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1440-08-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN fade-cut        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(9) > span.ui-win__sub  "Open drain cover on the footpath"
+       2 lines of div.ui.ui-panel fade out under its edge ("Open drain cover on th", "Pending"): drawn at a fraction of #8f8f8f on #0f0f0f, half-erased  [1440-13-fade-cut.jpg]
+       fix: fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased
+  WARN fade-cut        ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__title  "Joined issue 2041 5h"
+       a line of div.ui.ui-notify fades out under its edge ("Joined issue 2041 5h"): drawn at a fraction of #ffffff on #1a1a1a, half-erased  [1440-16-fade-cut.jpg]
+       fix: fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased
+  WARN copy-length     section#questions  "Questions"
+       1 section over 90 words a screen outside the UI mocks ("Questions" 108); 49 words a screen across the page (341 words in 7 screens): a tech page says it in about 80 or fewer  [1440-18-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN nav-current     header.nav.nav--centre
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-11-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Nov 30"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Nov 30"; no caption or description under any image, render or visual (house rule)  [1440-09-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+  WARN visual-empty    div.ly-piece:nth-of-type(1) > div.ui.ui-panel > div.ui-stat__chart > svg.ui-stat__svg  "drawing (svg)"
+       the drawing (svg) is nearly empty at 1440px: 5 colours in its 468x120px, 63% one colour (a thin line drawing or a logo can be this plain: look at it)  [1440-19-visual-empty.jpg]
+       fix: make the visual draw at this width: a picture that loads, an effect that renders, or its still fallback; never an empty ground or frame
+  WARN loop-cycle      section#issues > div.wrap > div.ui.app > div.app__pane.app__pane--open
+       a fragment loop of 0.9 s: under the 2.5-4 s cycle, it reads as blinking  [1440-12-loop-cycle.jpg]
+       fix: set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating
+  WARN action-repeat   header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)  "report an issue"
+       "report an issue" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-20-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN section-air     section#report / section#questions
+       488px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [1440-rhythm-01-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+
+390x844  12 screens  0 FAIL  7 WARN
+  WARN cut-text        ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__body  "2 others reported this spot"
+       cut 13px at the bottom by the overflow of section#features > div.wrap > div.grid > article.card.card--row:nth-of-type(1): a fragment run out through its panel's edge (and 1 more like it: "Office")  [390-06-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-reveal   section#map > div.wrap > div.panel.map__dg > div.dg  "Issue 2041 Ward 4 office"
+       starts "color" (0.9 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--pill (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [390-04-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN text-contrast   li.ui-note:nth-of-type(2) > span.ui-note__text > span.ui-note__title > time  "2h"
+       14 lines of text in drawn mocks read under 4.5:1 (4 colour pairs), the worst "2h" in #757575 on #1a1a1a at 3.78:1  [390-05-text-contrast.jpg]
+       fix: lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger
+  WARN section-gaps    main#top > section.hero.hero--triptych / section#issues
+       118px between these sections, -36% against the median 186px  [390-03-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#features / section#report
+       243px between these sections, +31% against the median 186px  [390-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Report an issue"
+       its label sits 18px off-centre (13px of room at the left, 31px at the right)  [390-01-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN visual-caption  div.ui.ui-panel > div.ui-stat__chart > div.ui-stat__axis > span:nth-of-type(1)  "Nov 30"
+       a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: "Nov 30"; no caption or description under any image, render or visual (house rule)  [390-02-visual-caption.jpg]
+       fix: take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line
+
+first screen at 1280, 1152, 1024, 896, 768  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            WARN nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  SKIP hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                SKIP scroll-linked          
+  WARN scroll-reveal          PASS pinned                 SKIP loop-pause             
+  SKIP reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              PASS text-only              PASS card-visual            
+  SKIP hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            FAIL button-styles          
+  PASS button-shape           FAIL same-action            PASS button-picture         
+  PASS cta                    PASS pricing-tiers          PASS copy-headline          
+  PASS copy-fact              WARN copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               WARN text-contrast          PASS body-size              
+  PASS busy-ground            WARN section-gaps           PASS proximity              
+  PASS hole                   PASS links                  SKIP forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          WARN label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            WARN fade-cut               
+  PASS photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             SKIP hover                  SKIP hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  WARN visual-caption         WARN visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            PASS section-height         
+  WARN section-air            PASS one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             WARN loop-cycle             
+  PASS section-tile           PASS empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  2 FAIL  26 WARN  (crops and report.json in D:\project\AmarDesh\AmarDesh\frontend\dist\.taste-skill\consistency)

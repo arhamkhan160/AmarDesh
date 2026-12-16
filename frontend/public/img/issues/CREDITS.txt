@@ -1,0 +1,4 @@
+Stand-in photographs from Wikimedia Commons, until real report photos come from the API.
+pothole.jpg  "Lcb-1.jpg" by Wrleo, CC BY-SA 4.0
+flood.jpg    "Monsoon Rain Flood in Dhaka.JPG" by Shoreful, CC BY-SA 4.0
+drain.jpg    "Bache en pavimento2.jpg" by Ximchsg, CC BY-SA 4.0

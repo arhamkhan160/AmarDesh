@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/
+.taste-skill/
+.impeccable/
+test-results/
+playwright-report/
+tests/

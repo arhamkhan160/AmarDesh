@@ -1,0 +1,80 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/assets/moments/pinned-chapters/demo.html"
+        ],
+        "createdAt": "2026-12-14T17:16:01.251Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files, and it is not served by the page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/assets/moments/line-carries-colour/demo.html"
+        ],
+        "createdAt": "2026-12-14T17:16:01.441Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files, and it is not served by the page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/assets/moments/picture-develops/demo.html"
+        ],
+        "createdAt": "2026-12-14T17:16:01.574Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files, and it is not served by the page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/assets/moments/picture-develops/demo-film.html"
+        ],
+        "createdAt": "2026-12-14T17:16:01.732Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files, and it is not served by the page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-15T01:40:00.929Z",
+        "reason": "Claude: the phone's 8px border is the device bezel (sections-library recipe); the chat fragment inside keeps its own 12-16px padding, checked in screenshots"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "public/assets/moments/closing-lift/demo.html"
+        ],
+        "createdAt": "2026-12-15T01:40:01.037Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files and the site does not serve it"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/assets/moments/iris-opens/demo.html"
+        ],
+        "createdAt": "2026-12-15T01:40:01.222Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files and the site does not serve it"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "public/assets/moments/iris-opens/demo.html"
+        ],
+        "createdAt": "2026-12-15T01:40:01.392Z",
+        "reason": "Claude: taste-skill kit demo file copied verbatim; skill rules forbid editing kit files and the site does not serve it"
+      }
+    ]
+  }
+}

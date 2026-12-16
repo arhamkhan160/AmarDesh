@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "civic issue reporting app",
+ "primary": "Report an issue",
+ "rounds": 3,
+ "start": "2026-12-15T16:47:32.186Z",
+ "by": "gate.mjs --start"
+}
