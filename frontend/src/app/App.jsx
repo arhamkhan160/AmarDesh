@@ -1,14 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CATEGORIES, STATUSES, ROLES, SEED, timeAgo, sevLevel } from './data.js'
-import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms } from './api.js'
+import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsList, listUsers, setUserRole } from './api.js'
 
 const Map3D = lazy(() => import('./Map3D.jsx'))
 
 const TABS = {
   citizen: [['issues', 'Issues'], ['map', 'Map'], ['mine', 'Your reports']],
   authority: [['queue', 'Queue'], ['map', 'Map'], ['issues', 'All issues']],
-  admin: [['overview', 'Overview'], ['map', 'Map'], ['issues', 'All issues']],
+  admin: [['overview', 'Overview'], ['map', 'Map'], ['issues', 'All issues'], ...(LIVE ? [['people', 'People']] : [])],
 }
 const HOME = { citizen: 'issues', authority: 'queue', admin: 'overview' }
 const OFFICE = { authority: 'Ward office', admin: 'Admin' }
@@ -58,7 +58,8 @@ export default function App() {
   const userId = session?.user?.id
   useEffect(() => { if (LIVE && userId) reload(); else setLive(null) }, [userId])
 
-  const role = LIVE ? live?.me.role ?? 'citizen' : demoRole
+  // A role the app has no screens for yet (business) gets the citizen app.
+  const role = LIVE ? (TABS[live?.me.role] ? live.me.role : 'citizen') : demoRole
   const issues = LIVE ? live?.issues ?? [] : demoIssues
 
   const allowed = [...TABS[role].map(([id]) => id), 'issues', ...(role === 'citizen' ? ['report', 'mine'] : [])]
@@ -120,6 +121,7 @@ export default function App() {
         {view === 'map' && <MapView issues={issues} focusId={param} />}
         {view === 'queue' && <QueueView issues={issues} act={act} />}
         {view === 'overview' && <OverviewView issues={issues} />}
+        {view === 'people' && <PeopleView meId={live?.me.id} say={say} />}
         {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} empty="You have not sent a report yet." />}
         {view === 'issues' && <IssuesView issues={issues} selectedId={param} base="issues" role={role} act={act} />}
       </main>
@@ -603,5 +605,65 @@ function SignIn() {
         <p><button type="button" className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setMsg('') }}>{mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}</button></p>
       </form>
     </div>
+  )
+}
+
+// Live mode, admins only: everyone's role. Ward office accounts need a jurisdiction.
+const ROLE_NAMES = { ...ROLES, business: 'Business' }
+function PeopleView({ meId, say }) {
+  const [users, setUsers] = useState(null)
+  const [err, setErr] = useState('')
+  const [draft, setDraft] = useState({})
+  const wards = wardsList()
+  useEffect(() => { listUsers().then(setUsers, (e) => setErr(e.message)) }, [])
+  const edit = (u, k, v) => setDraft({ ...draft, [u.id]: { role: u.role, jurisdiction_id: u.jurisdiction_id ?? '', ...draft[u.id], [k]: v } })
+  const save = async (u) => {
+    const d = draft[u.id]
+    try {
+      const r = await setUserRole(u.id, d.role, d.role === 'authority' ? d.jurisdiction_id || null : null)
+      setUsers(users.map((x) => (x.id === u.id ? { ...x, ...r } : x)))
+      setDraft({ ...draft, [u.id]: undefined })
+      say(`${u.full_name || u.email} is now ${ROLE_NAMES[r.role]}.`)
+    } catch (e) { say(e.message) }
+  }
+  return (
+    <section className="ad-overview" aria-labelledby="pp-h">
+      <h1 id="pp-h" className="ad-h1">People</h1>
+      {!users ? <p className="ad-lead" role="status">{err || 'Loading people'}</p> : (
+        <table className="ad-table ad-people">
+          <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Ward office</th><th scope="col"><span className="visually-hidden">Save</span></th></tr></thead>
+          <tbody>
+            {users.map((u) => {
+              const d = draft[u.id] ?? { role: u.role, jurisdiction_id: u.jurisdiction_id ?? '' }
+              const self = u.id === meId
+              const name = u.full_name || u.email
+              return (
+                <tr key={u.id}>
+                  <th scope="row">{name}{u.full_name && <span className="ad-people__email">{u.email}</span>}</th>
+                  <td>
+                    <select aria-label={`Role for ${name}`} value={d.role} disabled={self} onChange={(e) => edit(u, 'role', e.target.value)}>
+                      {Object.entries(ROLE_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                  </td>
+                  <td>
+                    {d.role === 'authority' ? (
+                      <select aria-label={`Ward office for ${name}`} value={d.jurisdiction_id} onChange={(e) => edit(u, 'jurisdiction_id', e.target.value)}>
+                        <option value="">Choose</option>
+                        {wards.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+                      </select>
+                    ) : <span className="ad-people__none">None</span>}
+                  </td>
+                  <td>
+                    {self ? <span className="ad-people__none">You</span> : draft[u.id] && (
+                      <button type="button" className="btn btn--sm btn--primary" disabled={d.role === 'authority' && !d.jurisdiction_id} onClick={() => save(u)}>Save</button>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+    </section>
   )
 }
