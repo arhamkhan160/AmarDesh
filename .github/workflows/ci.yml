@@ -22,18 +22,15 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
-      - name: Database (postgis + pgvector) with every migration applied
+      - name: Database (postgis + pgvector), migrations applied by the image on first start
         run: |
-          docker build -t amardesh-db backend/db
+          docker build -f backend/db/Dockerfile -t amardesh-db backend
           docker network create ci
           docker run -d --name db --network ci -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test amardesh-db
           docker run -d --name redis --network ci redis:7-alpine
-          # -h 127.0.0.1: the init-time server listens on the socket only, so TCP means the real server is up
-          until docker exec db pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done
-          for f in backend/migrations/*.sql; do
-            echo "== $f"
-            docker exec -i db psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d test < "$f"
-          done
+          # -h 127.0.0.1: the init-time server listens on the socket only, so TCP means init (and every migration) finished
+          for i in $(seq 120); do docker exec db pg_isready -q -h 127.0.0.1 -U postgres && break; sleep 2; done
+          docker exec db psql -h 127.0.0.1 -U postgres -d test -tAc "select count(*) from issue_categories" | grep -qx 9
       - name: Build and start each service
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
@@ -50,10 +47,15 @@ jobs:
           done
       - name: Health checks
         run: |
+          docker build -t gateway backend/gateway
+          docker run -d --name gateway --network ci -p 9100:80 gateway
           sleep 10
           while read -r s port; do
             echo "$s: $(curl -fsS -m 10 "http://localhost:$port/healthz")"
           done < services.txt
+          curl -fsS -m 10 http://localhost:9100/healthz
+          # through the gateway to issues-service (public route, needs the DB)
+          curl -fsS -m 10 http://localhost:9100/categories | grep -q pothole
       - name: Service logs
         if: failure()
         run: for c in db $(cut -d' ' -f1 services.txt 2>/dev/null); do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done
