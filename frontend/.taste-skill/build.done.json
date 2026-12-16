@@ -3,9 +3,9 @@
  "url": null,
  "root": "dist",
  "kind": "software",
- "category": "civic issue reporting app",
+ "category": "street issue reporting",
  "primary": "Report an issue",
  "rounds": 3,
- "start": "2026-12-15T16:47:32.186Z",
+ "start": "2026-12-16T20:07:05.882Z",
  "by": "gate.mjs --start"
 }

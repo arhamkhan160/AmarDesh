@@ -47,14 +47,22 @@ export default function App() {
   // Live mode: Supabase session, then the signed-in user's role and issues from the API.
   const [session, setSession] = useState(undefined)
   const [live, setLive] = useState(null)
-  const [loadErr, setLoadErr] = useState('')
+  const [loadErr, setLoadErr] = useState(null)
   useEffect(() => {
     if (!LIVE) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
-  const reload = () => loadAll().then((d) => { setLive(d); setLoadErr('') }, (e) => setLoadErr(e.message))
+  const reload = () => loadAll().then((d) => { setLive(d); setLoadErr(null) }, (e) => setLoadErr(e))
+  // A cold start fails with a network error or a 50x: keep retrying for about two minutes.
+  const tries = useRef(0)
+  const retrying = Boolean(loadErr?.retry) && tries.current < 12
+  useEffect(() => {
+    if (!retrying) return
+    const t = setTimeout(() => { tries.current += 1; reload() }, 8000)
+    return () => clearTimeout(t)
+  }, [loadErr])
   const userId = session?.user?.id
   useEffect(() => { if (LIVE && userId) reload(); else setLive(null) }, [userId])
 
@@ -91,21 +99,21 @@ export default function App() {
 
   if (LIVE && session === undefined) return null
   if (LIVE && !session) return <SignIn />
-  if (LIVE && !live) return <div className="ad ad-gate"><p className="ad-lead" role="status">{loadErr || 'Loading your issues'}</p>{loadErr && <button type="button" className="btn btn--primary" onClick={reload}>Try again</button>}</div>
+  if (LIVE && !live) return <Wait err={loadErr?.message} retrying={retrying} onRetry={() => { tries.current = 0; setLoadErr(null); reload() }} />
 
   return (
     <div className="ad" data-role={role}>
       <header className="ad-bar ground-inverse">
-        <a className="ad-logo" href="/"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
+        <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
         <nav className="ad-tabs" aria-label="App">
           {TABS[role].map(([id, label]) => (
             <a key={id} href={`#${id}`} className="ad-tab" aria-current={view === id ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
         {LIVE ? (
-          <div className="ad-role">
-            <span className="ad-role__opt" aria-checked="true">{ROLES[role]}</span>
-            <button type="button" className="ad-role__opt" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button>
+          <div className="ad-account">
+            <span className="ad-account__who"><b>{session.user.email}</b><span>{ROLES[role]}</span></span>
+            <button type="button" className="ad-account__out" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button>
           </div>
         ) : (
           <div className="ad-role" role="radiogroup" aria-label="View as">
@@ -120,7 +128,7 @@ export default function App() {
         {view === 'report' && <ReportView onSubmit={addReport} />}
         {view === 'map' && <MapView issues={issues} focusId={param} />}
         {view === 'queue' && <QueueView issues={issues} act={act} />}
-        {view === 'overview' && <OverviewView issues={issues} />}
+        {view === 'overview' && <OverviewView issues={issues} role={role} />}
         {view === 'people' && <PeopleView meId={live?.me.id} say={say} />}
         {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} empty="You have not sent a report yet." />}
         {view === 'issues' && <IssuesView issues={issues} selectedId={param} base="issues" role={role} act={act} />}
@@ -281,7 +289,7 @@ function IssueDetail({ issue, role, act }) {
         ))}
       </ul>
       <p className="ad-links">
-        {issue.latitude != null && <a className="link" href={`#map/${issue.id}`}>See it on the 3D map</a>}
+        {issue.latitude != null && <a className="link" href={`#map/${issue.id}`}>See it on the map</a>}
         {issue.latitude != null && <a className="link" href={osm} target="_blank" rel="noreferrer">Open in OpenStreetMap</a>}
       </p>
     </section>
@@ -297,7 +305,7 @@ function MapView({ issues, focusId }) {
     <section className="ad-mapview" aria-labelledby="map-h">
       <div className="ad-mapview__side">
         <h1 id="map-h" className="ad-h1">Issue map</h1>
-        <p className="ad-meta">Column height shows severity. Drag with two fingers or right-click to tilt.</p>
+        <p className="ad-meta">Each tag is one issue, with its photo and a status ring. Tap a tag to open it.</p>
         <div className="ad-filters" role="group" aria-label="Show">
           {[['open', 'Open'], ['all', 'All'], ...Object.entries(STATUSES)].map(([k, v]) => (
             <button key={k} type="button" className={`ad-filter ad-filter--${k}`} aria-pressed={status === k} onClick={() => setStatus(k)}>{v}</button>
@@ -380,7 +388,7 @@ function Stat({ label, value, digits = 0, tone }) {
   return <div className={`ad-stat${tone ? ` ad-stat--${tone}` : ''}`}><dt>{label}</dt><dd className="ad-num">{v.toFixed(digits)}</dd></div>
 }
 
-function OverviewView({ issues }) {
+function OverviewView({ issues, role }) {
   const open = issues.filter((i) => ['pending', 'in_progress'].includes(i.status))
   const avg = open.reduce((s, i) => s + i.severity_score, 0) / (open.length || 1)
   const byCat = Object.keys(CATEGORIES).map((k) => [k, issues.filter((i) => i.category === k).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])
@@ -394,7 +402,14 @@ function OverviewView({ issues }) {
   return (
     <section className="ad-overview" aria-labelledby="ov-h">
       <h1 id="ov-h" className="ad-h1">City overview</h1>
-      <dl className="ad-stats">
+      {issues.length === 0 && (
+        <div className="ad-start">
+          <h2 className="ad-start__h">No reports yet</h2>
+          <p>When citizens send reports, the numbers, the most severe issues and each ward office's load appear here.</p>
+          {LIVE && role === 'admin' && <p>Meanwhile, give ward offices their accounts: on <a className="link" href="#people">People</a>, set someone's role to Ward office and pick their ward.</p>}
+        </div>
+      )}
+      <dl className="ad-stats" data-quiet={open.length === 0 || undefined}>
         <Stat label="Open issues" value={open.length} tone="red" />
         <Stat label="In progress" value={issues.filter((i) => i.status === 'in_progress').length} tone="yellow" />
         <Stat label="Resolved" value={issues.filter((i) => i.status === 'resolved').length} tone="green" />
@@ -403,6 +418,7 @@ function OverviewView({ issues }) {
       <div className="ad-ov-grid">
         <section className="ad-panel" aria-labelledby="ov-urgent">
           <h2 id="ov-urgent" className="ad-panel__h">Most severe open issues</h2>
+          {urgent.length === 0 && <p className="ad-panel__empty">No open issues right now.</p>}
           <ol className="ad-urgent">
             {urgent.map((i) => (
               <li key={i.id}><a className="ad-urgent__row" href={`#issues/${i.id}`}><Thumb issue={i} /><span className="ad-row__text"><b>{i.title}</b><span>{i.area} · {i.ward}</span></span><Severity score={i.severity_score} /></a></li>
@@ -411,6 +427,7 @@ function OverviewView({ issues }) {
         </section>
         <section className="ad-panel" aria-labelledby="ov-cat">
           <h2 id="ov-cat" className="ad-panel__h">Reports by category</h2>
+          {byCat.length === 0 && <p className="ad-panel__empty">Counts appear after the first report.</p>}
           <ul className="ad-bars">
             {byCat.map(([k, n]) => (
               <li key={k}><span>{CATEGORIES[k]}</span><i style={{ '--k': n / maxCat }} /><b className="ad-num">{n}</b></li>
@@ -419,6 +436,7 @@ function OverviewView({ issues }) {
         </section>
         <section className="ad-panel ad-panel--wide" aria-labelledby="ov-wards">
           <h2 id="ov-wards" className="ad-panel__h">Ward offices</h2>
+          {wards.length === 0 ? <p className="ad-panel__empty">Each ward office's open and resolved counts show here once it receives reports.</p> : (
           <table className="ad-table">
             <thead><tr><th scope="col">Office</th><th scope="col">Open</th><th scope="col">Resolved</th><th scope="col">Worst open severity</th></tr></thead>
             <tbody>
@@ -427,6 +445,7 @@ function OverviewView({ issues }) {
               ))}
             </tbody>
           </table>
+          )}
         </section>
       </div>
     </section>
@@ -575,45 +594,117 @@ function ReportView({ onSubmit }) {
 }
 
 // Live mode only: Supabase Auth email + password. New accounts are citizens (migration 009).
+const Eye = ({ open }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+    {!open && <path d="M4 4l16 16" />}
+  </svg>
+)
+
+function AuthBrand() {
+  return (
+    <aside className="ad-auth__brand ground-inverse">
+      <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
+      <div className="ad-auth__pitch">
+        <h1 className="ad-auth__h">Tell your ward office what is broken on your street</h1>
+        <p className="ad-auth__lead">A photo and a pin reach the office for your ward, one of Dhaka’s 129. You see when a crew takes it on and when it is fixed.</p>
+      </div>
+      <figure className="ad-auth__photo">
+        <img src="../img/art/rickshaw-hood.jpg" alt="The hand-painted back of a Dhaka rickshaw" width="1100" height="1650" />
+        <figcaption className="ad-auth__card">
+          <span className="ad-chip ad-chip--in_progress">In progress</span>
+          <b>Flooded lane after rain</b>
+          <span>Badda · Ward 21 · crew on site today</span>
+        </figcaption>
+      </figure>
+    </aside>
+  )
+}
+
 function SignIn() {
   const [mode, setMode] = useState('in')
   const [f, setF] = useState({ name: '', email: '', password: '' })
-  const [msg, setMsg] = useState('')
+  const [show, setShow] = useState(false)
+  const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const switchTo = (m) => { setMode(m); setMsg(null) }
   const submit = async (e) => {
     e.preventDefault()
-    setBusy(true); setMsg('')
+    setBusy(true); setMsg(null)
     const { email, password } = f
     const { data, error } = mode === 'in'
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({ email, password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: location.href.split('#')[0] } })
     setBusy(false)
-    if (error) return setMsg(error.message)
-    if (mode === 'up' && !data.session) setMsg('Check your email for a link to confirm your account, then sign in.')
+    if (error) return setMsg({ bad: true, text: error.message === 'Invalid login credentials' ? 'That email and password do not match. Check both and try again.' : error.message })
+    if (mode === 'up' && !data.session) setMsg({ text: `We sent a confirmation link to ${email}. Open it, then sign in here.` })
   }
   return (
-    <div className="ad ad-gate">
-      <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
-      <form className="form ad-form ad-signin" onSubmit={submit}>
-        <h1 className="ad-h1">{mode === 'in' ? 'Sign in' : 'Create an account'}</h1>
-        {mode === 'up' && <div className="field"><label htmlFor="s-name">Your name</label><input id="s-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></div>}
-        <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required /></div>
-        <div className="field"><label htmlFor="s-password">Password</label><input id="s-password" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} value={f.password} onChange={set('password')} required /></div>
-        <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={busy}>{busy ? 'One moment' : mode === 'in' ? 'Sign in' : 'Create account'}</button></div>
-        <p className="form__status" role="status">{msg}</p>
-        <p><button type="button" className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setMsg('') }}>{mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}</button></p>
-      </form>
+    <div className="ad ad-auth">
+      <AuthBrand />
+      <main className="ad-auth__main" id="main">
+        <form className="ad-auth__form" onSubmit={submit} noValidate={false}>
+          <div className="ad-seg" role="group" aria-label="Account" data-mode={mode}>
+            <button type="button" className="ad-seg__opt" aria-pressed={mode === 'in'} onClick={() => switchTo('in')}>Sign in</button>
+            <button type="button" className="ad-seg__opt" aria-pressed={mode === 'up'} onClick={() => switchTo('up')}>Create account</button>
+          </div>
+          <div className="ad-auth__head" key={mode}>
+            <h2 className="ad-auth__title">{mode === 'in' ? 'Welcome back' : 'Join AmarDesh'}</h2>
+            <p className="ad-auth__sub">{mode === 'in' ? 'Sign in to report issues and follow the ones near you.' : 'Anyone can report. New accounts start as citizens.'}</p>
+          </div>
+          {mode === 'up' && (
+            <div className="field ad-enter"><label htmlFor="s-name">Your name</label><input id="s-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></div>
+          )}
+          <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set('email')} required /></div>
+          <div className="field">
+            <label htmlFor="s-password">Password</label>
+            <div className="ad-pass">
+              <input id="s-password" type={show ? 'text' : 'password'} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} value={f.password} onChange={set('password')} required aria-describedby={mode === 'up' ? 's-pass-hint' : undefined} />
+              <button type="button" className="ad-pass__eye" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}><Eye open={!show} /></button>
+            </div>
+            {mode === 'up' && <span id="s-pass-hint" className="ad-auth__hint">At least 8 characters.</span>}
+          </div>
+          <button className="btn btn--primary ad-auth__go" type="submit" disabled={busy}>{busy ? 'One moment' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
+          <p className={`ad-auth__msg${msg?.bad ? ' ad-auth__msg--bad' : ''}`} role="status">{msg?.text}</p>
+        </form>
+      </main>
+    </div>
+  )
+}
+
+// Signed in, waiting for the API. Render's free tier sleeps, so the first request can take a minute.
+function Wait({ err, retrying, onRetry }) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 3000); return () => clearTimeout(t) }, [])
+  const waking = !err || retrying
+  return (
+    <div className="ad ad-wait">
+      <div className="ad-wait__box" role="status" aria-live="polite">
+        <span className="ad-logo__mark ad-wait__mark" aria-hidden="true">A</span>
+        <h1 className="ad-wait__h">{waking ? (slow ? 'Waking the server' : 'Loading your issues') : 'AmarDesh could not load'}</h1>
+        <p className="ad-wait__p">{waking
+          ? (slow ? 'AmarDesh runs on a free server that sleeps when nobody uses it. Waking it takes up to a minute; this page carries on by itself.' : 'Fetching reports, wards and your account.')
+          : err}</p>
+        {waking ? <span className="ad-wait__bar" aria-hidden="true"><i /></span> : (
+          <div className="btn-row">
+            <button type="button" className="btn btn--primary" onClick={onRetry}>Try again</button>
+            <button type="button" className="btn btn--secondary" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
 
 // Live mode, admins only: everyone's role. Ward office accounts need a jurisdiction.
 const ROLE_NAMES = { ...ROLES, business: 'Business' }
+const initials = (u) => (u.full_name || u.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 function PeopleView({ meId, say }) {
   const [users, setUsers] = useState(null)
   const [err, setErr] = useState('')
   const [draft, setDraft] = useState({})
+  const [q, setQ] = useState('')
   const wards = wardsList()
   useEffect(() => { listUsers().then(setUsers, (e) => setErr(e.message)) }, [])
   const edit = (u, k, v) => setDraft({ ...draft, [u.id]: { role: u.role, jurisdiction_id: u.jurisdiction_id ?? '', ...draft[u.id], [k]: v } })
@@ -626,43 +717,58 @@ function PeopleView({ meId, say }) {
       say(`${u.full_name || u.email} is now ${ROLE_NAMES[r.role]}.`)
     } catch (e) { say(e.message) }
   }
+  const needle = q.trim().toLowerCase()
+  const shown = (users ?? []).filter((u) => !needle || `${u.full_name ?? ''} ${u.email}`.toLowerCase().includes(needle))
+  const count = (r) => (users ?? []).filter((u) => u.role === r).length
   return (
-    <section className="ad-overview" aria-labelledby="pp-h">
-      <h1 id="pp-h" className="ad-h1">People</h1>
-      {!users ? <p className="ad-lead" role="status">{err || 'Loading people'}</p> : (
-        <table className="ad-table ad-people">
-          <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Ward office</th><th scope="col"><span className="visually-hidden">Save</span></th></tr></thead>
-          <tbody>
-            {users.map((u) => {
+    <section className="ad-overview ad-people" aria-labelledby="pp-h">
+      <div className="ad-people__top">
+        <div>
+          <h1 id="pp-h" className="ad-h1">People</h1>
+          {users && <p className="ad-people__sum ad-num">{users.length} {users.length === 1 ? 'account' : 'accounts'} · {count('admin')} admin · {count('authority')} ward office · {count('citizen')} citizen</p>}
+        </div>
+        <label className="ad-search ad-people__search">
+          <span className="visually-hidden">Find a person</span>
+          <input type="search" placeholder="Find by name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+      </div>
+      {!users ? <p className="ad-panel__empty" role="status">{err || 'Loading people'}</p> : (
+        <div className="ad-panel ad-people__panel">
+          {shown.length === 0 && <p className="ad-panel__empty">Nobody matches “{q}”.</p>}
+          <ul className="ad-people__list">
+            {shown.map((u) => {
               const d = draft[u.id] ?? { role: u.role, jurisdiction_id: u.jurisdiction_id ?? '' }
               const self = u.id === meId
               const name = u.full_name || u.email
               return (
-                <tr key={u.id}>
-                  <th scope="row">{name}{u.full_name && <span className="ad-people__email">{u.email}</span>}</th>
-                  <td>
-                    <select aria-label={`Role for ${name}`} value={d.role} disabled={self} onChange={(e) => edit(u, 'role', e.target.value)}>
+                <li key={u.id} className="ad-person">
+                  <span className="ad-person__av" aria-hidden="true">{initials(u)}</span>
+                  <span className="ad-person__who"><b>{name}{self && <span className="ad-person__you">You</span>}</b>{u.full_name && <span>{u.email}</span>}</span>
+                  <label className="ad-person__field">
+                    <span>Role</span>
+                    <select value={d.role} disabled={self} onChange={(e) => edit(u, 'role', e.target.value)} aria-label={`Role for ${name}`}>
                       {Object.entries(ROLE_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
-                  </td>
-                  <td>
+                  </label>
+                  <label className="ad-person__field">
+                    <span>Ward office</span>
                     {d.role === 'authority' ? (
-                      <select aria-label={`Ward office for ${name}`} value={d.jurisdiction_id} onChange={(e) => edit(u, 'jurisdiction_id', e.target.value)}>
-                        <option value="">Choose</option>
+                      <select value={d.jurisdiction_id} onChange={(e) => edit(u, 'jurisdiction_id', e.target.value)} aria-label={`Ward office for ${name}`}>
+                        <option value="">Choose a ward</option>
                         {wards.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                       </select>
-                    ) : <span className="ad-people__none">None</span>}
-                  </td>
-                  <td>
-                    {self ? <span className="ad-people__none">You</span> : draft[u.id] && (
-                      <button type="button" className="btn btn--sm btn--primary" disabled={d.role === 'authority' && !d.jurisdiction_id} onClick={() => save(u)}>Save</button>
+                    ) : <span className="ad-person__none">Not a ward office</span>}
+                  </label>
+                  <span className="ad-person__act">
+                    {!self && draft[u.id] && (
+                      <button type="button" className="btn btn--sm btn--primary ad-enter" disabled={d.role === 'authority' && !d.jurisdiction_id} onClick={() => save(u)}>Save role</button>
                     )}
-                  </td>
-                </tr>
+                  </span>
+                </li>
               )
             })}
-          </tbody>
-        </table>
+          </ul>
+        </div>
       )}
     </section>
   )

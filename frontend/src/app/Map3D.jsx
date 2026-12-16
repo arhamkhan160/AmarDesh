@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { STATUS_COLOUR, STATUSES } from './data.js'
+import { STATUSES } from './data.js'
 
 // OSM raster tiles. ponytail: tile.openstreetmap.org is fine for a demo; production traffic needs its own tile host.
 const STYLE = {
@@ -13,24 +13,41 @@ const STYLE = {
   ],
 }
 
-const D = 0.0007 // half a column's footprint in degrees, about 75 m
-const geo = (issues) => ({
-  type: 'FeatureCollection',
-  features: issues.map((i) => ({
-    type: 'Feature',
-    properties: { id: i.id, sev: Math.max(1, i.severity_score), c: STATUS_COLOUR[i.status] },
-    geometry: { type: 'Polygon', coordinates: [[[i.longitude - D, i.latitude - D], [i.longitude + D, i.latitude - D], [i.longitude + D, i.latitude + D], [i.longitude - D, i.latitude + D], [i.longitude - D, i.latitude - D]]] },
-  })),
-})
-const dots = (issues) => ({
-  type: 'FeatureCollection',
-  features: issues.map((i) => ({ type: 'Feature', properties: { id: i.id, c: STATUS_COLOUR[i.status] }, geometry: { type: 'Point', coordinates: [i.longitude, i.latitude] } })),
-})
+// Category glyphs for issues sent without a photo (static markup, no user data).
+const P = {
+  road: '<path d="M8 21 11 3M16 21 13 3M12 7v2M12 13v2"/>',
+  bin: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+  tree: '<path d="M12 21v-6M12 3 6 13h12z"/>',
+  fire: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-1 3-3 4-3 6-1-1-2-2-2-4-2 2-3 5-3 8a6 6 0 0 0 6 6z"/>',
+  pin: '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+}
+const GLYPH = { pothole: P.road, broken_road: P.road, garbage: P.bin, flood: P.drop, water_leak: P.drop, broken_light: P.bulb, fallen_tree: P.tree, fire: P.fire }
+
+// One photo tag per issue, pinned at its spot. Built with DOM nodes, not HTML strings: titles come from users.
+function tag(i, onPick) {
+  const el = document.createElement('button')
+  el.type = 'button'
+  el.className = `ad-tag ad-tag--${i.status}`
+  el.setAttribute('aria-label', `${i.title}, ${i.area}, ${STATUSES[i.status]}`)
+  if (i.photo) {
+    const img = el.appendChild(document.createElement('img'))
+    img.src = i.photo; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy'; img.decoding = 'async'
+  } else {
+    const c = el.appendChild(document.createElement('span'))
+    c.className = 'ad-tag__cat'
+    c.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[i.category] ?? P.pin}</svg>`
+  }
+  el.addEventListener('click', (e) => { e.stopPropagation(); onPick.current?.(i.id) })
+  return el
+}
 
 export default function Map3D({ issues, focusId, onPick, compact = false }) {
   const box = useRef(null)
   const map = useRef(null)
   const popup = useRef(null)
+  const tags = useRef(new Map())
   const pick = useRef(onPick)
   const [failed, setFailed] = useState(false)
   const pts = issues.filter((i) => i.latitude != null && i.longitude != null)
@@ -48,38 +65,36 @@ export default function Map3D({ issues, focusId, onPick, compact = false }) {
     map.current = m
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
     m.on('load', () => {
-      m.addSource('cols', { type: 'geojson', data: geo(pts) })
-      m.addSource('dots', { type: 'geojson', data: dots(pts) })
-      m.addLayer({ id: 'glow', type: 'circle', source: 'dots', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 10, 15, 26], 'circle-color': ['get', 'c'], 'circle-opacity': 0.22, 'circle-blur': 0.6 } })
-      m.addLayer({ id: 'cols', type: 'fill-extrusion', source: 'cols', paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'sev'], 240], 14, ['*', ['get', 'sev'], 40], 16, ['*', ['get', 'sev'], 12]], 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true } })
-      m.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#0b3b2c', 'circle-stroke-width': 2 } })
       if (pts.length) {
         const b = new maplibregl.LngLatBounds()
         pts.forEach((i) => b.extend([i.longitude, i.latitude]))
-        m.fitBounds(b, { padding: 60, duration: 0 })
+        m.fitBounds(b, { padding: 80, duration: 0 })
       }
-      // the camera tips over into 3D once the tiles are in
-      m.easeTo({ pitch: 58, bearing: -24, zoom: m.getZoom() + 0.3, duration: reduce ? 0 : 2600, easing: (t) => 1 - Math.pow(1 - t, 3) })
+      // the camera leans in once the tiles are in; tags stay upright
+      m.easeTo({ pitch: 42, bearing: -12, zoom: m.getZoom() + 0.3, duration: reduce ? 0 : 1600, easing: (t) => 1 - Math.pow(1 - t, 3) })
     })
-    for (const layer of ['cols', 'dots']) {
-      m.on('click', layer, (e) => pick.current?.(e.features[0].properties.id))
-      m.on('mouseenter', layer, () => { m.getCanvas().style.cursor = 'pointer' })
-      m.on('mouseleave', layer, () => { m.getCanvas().style.cursor = '' })
-    }
     return () => m.remove()
   }, [])
 
   useEffect(() => {
     const m = map.current
-    if (!m?.getSource('cols')) return
-    m.getSource('cols').setData(geo(pts))
-    m.getSource('dots').setData(dots(pts))
+    if (!m) return
+    tags.current.clear()
+    const marks = pts.map((i, n) => {
+      const el = tag(i, pick)
+      el.style.setProperty('--n', Math.min(n, 12))
+      el.classList.toggle('is-on', i.id === focusId)
+      tags.current.set(i.id, el)
+      return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([i.longitude, i.latitude]).addTo(m)
+    })
+    return () => marks.forEach((k) => k.remove())
   }, [issues])
 
   useEffect(() => {
     const m = map.current
     const i = pts.find((p) => p.id === focusId)
     popup.current?.remove()
+    tags.current.forEach((el, id) => el.classList.toggle('is-on', id === focusId))
     if (!m || !i) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     // a direct link (#map/2041) arrives before the map has loaded: fly once it has, after the intro tilt is set up
@@ -91,9 +106,9 @@ export default function Map3D({ issues, focusId, onPick, compact = false }) {
     const b = el.appendChild(document.createElement('b')); b.textContent = i.title
     const s = el.appendChild(document.createElement('span')); s.textContent = `${i.area} · ${STATUSES[i.status]}`
     const a = el.appendChild(document.createElement('a')); a.href = `#issues/${i.id}`; a.textContent = 'Open the issue'
-    popup.current = new maplibregl.Popup({ offset: 18, closeButton: false, maxWidth: '260px' }).setLngLat([i.longitude, i.latitude]).setDOMContent(el).addTo(m)
+    popup.current = new maplibregl.Popup({ offset: 76, closeButton: false, maxWidth: '260px' }).setLngLat([i.longitude, i.latitude]).setDOMContent(el).addTo(m)
   }, [focusId])
 
-  if (failed) return <div className="ad-map3d ad-map3d--off"><p>This browser cannot draw the 3D map. The list shows every issue.</p></div>
-  return <div ref={box} className={`ad-map3d${compact ? ' ad-map3d--compact' : ''}`} role="region" aria-label="3D map of reported issues. Taller columns are more severe." />
+  if (failed) return <div className="ad-map3d ad-map3d--off"><p>This browser cannot draw the map. The list shows every issue.</p></div>
+  return <div ref={box} className={`ad-map3d${compact ? ' ad-map3d--compact' : ''}`} role="region" aria-label="Map of reported issues, one photo tag per issue" />
 }

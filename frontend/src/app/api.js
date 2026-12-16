@@ -25,11 +25,13 @@ async function call(path, { method = 'GET', body, form } = {}) {
   try {
     r = await fetch(API + path, { method, headers, body: form ?? (body && JSON.stringify(body)) })
   } catch {
-    throw new Error('Could not reach AmarDesh. The server may be waking up; try again in a minute.')
+    throw Object.assign(new Error('Could not reach AmarDesh. The server may be waking up; try again in a minute.'), { retry: true })
   }
   const text = await r.text()
-  const json = text ? JSON.parse(text) : null
-  if (!r.ok) throw new Error(reason(json) || `Request failed (${r.status})`)
+  let json = null
+  try { json = text ? JSON.parse(text) : null } catch { /* an HTML error page from the host */ }
+  // 502/503/504 come from Render while a sleeping service starts: worth retrying.
+  if (!r.ok) throw Object.assign(new Error(reason(json) || `Request failed (${r.status})`), { retry: r.status >= 502 })
   return json
 }
 

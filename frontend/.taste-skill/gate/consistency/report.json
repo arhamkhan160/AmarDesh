@@ -1,13 +1,13 @@
 {
  "page": "D:\\project\\AmarDesh\\AmarDesh\\frontend\\dist\\index.html",
  "url": "http://127.0.0.1:5200/index.html",
- "at": "2026-12-15T16:47:33.862Z",
+ "at": "2026-12-16T20:07:06.998Z",
  "out": "D:\\project\\AmarDesh\\AmarDesh\\frontend\\.taste-skill\\gate\\consistency",
  "widths": [
   {
    "width": 1440,
    "height": 900,
-   "screens": 10,
+   "screens": 11,
    "held": 0,
    "errors": [],
    "findings": [
@@ -28,18 +28,18 @@
      "text": "Report 7:40 Report 8:05 Report 8:12 Issue 2041 W",
      "msg": "starts \"color\" (0.9 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--card:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
      "stop": 3,
-     "crop": "1440-11-scroll-reveal.jpg",
+     "crop": "1440-10-scroll-reveal.jpg",
      "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view"
     },
     {
-     "check": "no-visual",
+     "check": "copy-headline",
      "sev": "WARN",
-     "sel": "main#top > section.hero.hero--split",
-     "text": "Street issue reports for citizens",
-     "msg": "pictures, effects and mocks cover 16% of this section; a feature section needs a visual (about 25% or more)",
+     "sel": "h1#hero-h",
+     "text": "Report a broken Dhaka street to its ward office",
+     "msg": "the h1 has 9 words (2 to 8 read at a glance)",
      "stop": 0,
-     "crop": "1440-02-no-visual.jpg",
-     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+     "crop": "1440-02-copy-headline.jpg",
+     "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words"
     },
     {
      "check": "copy-headings",
@@ -47,8 +47,8 @@
      "sel": "div.grid.grid--top > div.faq.span-6 > div.faq__item:nth-of-type(2) > h3",
      "text": "Is AmarDesh for emergencies?",
      "msg": "\"Is AmarDesh for emergencies?\" names no product, part, place or section (the one brand line a page may have)",
-     "stop": 7,
-     "crop": "1440-16-copy-headings.jpg",
+     "stop": 8,
+     "crop": "1440-17-copy-headings.jpg",
      "fix": "name the thing in every heading: the product, a part, the place or a section noun"
     },
     {
@@ -58,27 +58,47 @@
      "text": "Sends every status change",
      "msg": "the card title \"Sends every status change\" names no product, part, place or section (2 card titles like it) (and 1 more like it: \"Watches the places you s\")",
      "stop": 4,
-     "crop": "1440-12-copy-headings.jpg",
+     "crop": "1440-11-copy-headings.jpg",
      "fix": "name the thing in every heading: the product, a part, the place or a section noun"
     },
     {
      "check": "text-contrast",
      "sev": "WARN",
-     "sel": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(3) > span.ui-win__st",
-     "text": "In progress",
+     "sel": "div.app__pane.app__pane--open > div.ui.ui-panel > div.ui-chat__input > span.ui-chat__ph",
+     "text": "Write to the reporter",
      "stop": 1,
-     "msg": "21 lines of text in drawn mocks read under 4.5:1 (6 colour pairs), the worst \"In progress\" in #b7a030 on #f7eed6 at 2.25:1",
+     "msg": "18 lines of text in drawn mocks read under 4.5:1 (4 colour pairs), the worst \"Write to the reporter\" in #6a786f on #eceae2 at 3.85:1",
      "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "1440-08-text-contrast.jpg"
+     "crop": "1440-07-text-contrast.jpg"
     },
     {
      "check": "section-gaps",
      "sev": "WARN",
-     "sel": "section#questions / footer#contact",
+     "sel": "main#top > section.hero.hero--split / section#issues",
      "text": "",
-     "stop": 11,
-     "msg": "308px between these sections, +35% against the median 228px of gaps at a change of ground",
-     "crop": "1440-18-section-gaps.jpg",
+     "stop": 1,
+     "msg": "180px between these sections, -33% against the median 268px",
+     "crop": "1440-08-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#features / section#report",
+     "text": "",
+     "stop": 5,
+     "msg": "188px between these sections, -30% against the median 268px of gaps at a change of ground",
+     "crop": "1440-13-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#dhaka / section#questions",
+     "text": "",
+     "stop": 12,
+     "msg": "336px between these sections, +25% against the median 268px",
+     "crop": "1440-20-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -92,11 +112,40 @@
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#questions / footer#contact",
+     "text": "",
+     "stop": 9,
+     "msg": "uneven space at the edge of a band: 192px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+     "crop": "1440-19-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "photo-set",
+     "sev": "WARN",
+     "sel": "div.wrap > div.grid > div.frame.frame--split > img",
+     "text": "pothole.jpg",
+     "stop": 6,
+     "msg": "5 photographs in more than one look: saturation from 0.18 to 0.54; the odd one out is pothole.jpg",
+     "crop": "1440-16-photo-set.jpg",
+     "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out"
+    },
+    {
+     "check": "photo-credit",
+     "sev": "WARN",
+     "sel": "(the page text)",
+     "text": "",
+     "stop": null,
+     "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+     "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it"
+    },
+    {
      "check": "nav-labels",
      "sev": "WARN",
      "sel": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo",
      "text": "A AmarDesh",
-     "msg": "\"A AmarDesh\" opens a section headed \"Street issue reports for citizens\"",
+     "msg": "\"A AmarDesh\" opens a section headed \"Report a broken Dhaka street to its ward office\"",
      "stop": 0,
      "crop": "1440-03-nav-labels.jpg",
      "fix": "name each nav link after the heading of the section it opens"
@@ -137,7 +186,7 @@
      "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__title",
      "text": "Joined issue 2041 5h",
      "stop": 5,
-     "msg": "2 lines of div.ui.ui-notify fade out under its edge (\"Joined issue 2041 5h\", \"5h\"): drawn at a fraction of #0b3b2c on #fffffa, half-erased",
+     "msg": "2 lines of div.ui.ui-notify fade out under its edge (\"Joined issue 2041 5h\", \"5h\"): drawn at a fraction of #0d2b21 on #fffffb, half-erased",
      "crop": "1440-15-fade-cut.jpg",
      "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased"
     },
@@ -146,10 +195,10 @@
      "sev": "WARN",
      "sel": "section#questions",
      "text": "Questions",
-     "msg": "1 section over 90 words a screen outside the UI mocks (\"Questions\" 108); 51 words a screen across the page (360 words in 7 screens): a tech page says it in about 80 or fewer",
+     "msg": "1 section over 90 words a screen outside the UI mocks (\"Questions\" 108); 55 words a screen across the page (437 words in 8 screens): a tech page says it in about 80 or fewer",
      "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
-     "stop": 7,
-     "crop": "1440-17-copy-length.jpg"
+     "stop": 8,
+     "crop": "1440-18-copy-length.jpg"
     },
     {
      "check": "nav-current",
@@ -157,7 +206,7 @@
      "sel": "header.nav.nav--centre",
      "text": "",
      "stop": 1,
-     "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+     "msg": "the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
      "crop": "1440-09-nav-current.jpg",
      "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls"
     },
@@ -168,67 +217,37 @@
      "text": "Nov 30",
      "msg": "a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: \"Nov 30\"; no caption or description under any image, render or visual (house rule)",
      "stop": 4,
-     "crop": "1440-13-visual-caption.jpg",
+     "crop": "1440-12-visual-caption.jpg",
      "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line"
-    },
-    {
-     "check": "loop-cycle",
-     "sev": "WARN",
-     "sel": "div.wrap > div.hero-text.grid > div.hero__media.span-6 > div.ui.ui-chat",
-     "text": "",
-     "msg": "a fragment loop of 0.9 s: under the 2.5-4 s cycle, it reads as blinking",
-     "stop": 0,
-     "crop": "1440-07-loop-cycle.jpg",
-     "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating"
-    },
-    {
-     "check": "loop-cycle",
-     "sev": "WARN",
-     "sel": "section#issues > div.wrap > div.ui.app > div.app__pane.app__pane--open",
-     "text": "",
-     "msg": "a fragment loop of 0.9 s: under the 2.5-4 s cycle, it reads as blinking",
-     "stop": 1,
-     "crop": "1440-10-loop-cycle.jpg",
-     "fix": "set the loop's cycle to 2.5-4 s (--m-cycle) with every keyframe on it, repeating"
     },
     {
      "check": "action-repeat",
      "sev": "WARN",
      "sel": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2)",
      "text": "report an issue",
-     "stop": 12,
+     "stop": 13,
      "msg": "\"report an issue\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
-     "crop": "1440-19-action-repeat.jpg",
+     "crop": "1440-21-action-repeat.jpg",
      "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once"
-    },
-    {
-     "check": "section-air",
-     "sev": "WARN",
-     "sel": "section#report / section#questions",
-     "text": "",
-     "msg": "487px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
-     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
-     "rule": "SR-3 T-gap",
-     "crop": "1440-rhythm-01-section-air.jpg"
     }
    ],
-   "glAsked": 2
+   "glAsked": 0
   },
   {
    "width": 390,
    "height": 844,
-   "screens": 12,
+   "screens": 13,
    "held": 0,
    "errors": [],
    "findings": [
     {
      "check": "cut-text",
      "sev": "WARN",
-     "sel": "div.ui-chat__body > div.ui-msg.ui-msg--bot:nth-of-type(6) > span.ui-msg__col > span.ui-chat__answer",
-     "text": "You will get a message when the crew marks it re",
-     "msg": "cut 8px at the bottom by the overflow of section.hero.hero--split > div.wrap > div.hero-text.grid > div.hero__media.span-6: a fragment run out through its panel's edge",
-     "stop": 1,
-     "crop": "390-01-cut-text.jpg",
+     "sel": "div.ui.ui-panel > ul.ui-search__list > li.ui-search__row:nth-of-type(2) > span.ui-search__t",
+     "text": "Stadium road potholes",
+     "msg": "cut 10px at the bottom by the overflow of div.wrap > div.group > div.grid > article.card.card--row:nth-of-type(1): a fragment run out through its panel's edge (and 3 more like it: \"pothole\", \"Mirpur 2\", \"Mirpur\")",
+     "stop": 4,
+     "crop": "390-03-cut-text.jpg",
      "fix": "give the text room: no overflow clipping a line, no line past its box"
     },
     {
@@ -236,9 +255,9 @@
      "sev": "WARN",
      "sel": "ul.ui-notify__list > li.ui-note:nth-of-type(3) > span.ui-note__text > span.ui-note__body",
      "text": "2 others reported this spot",
-     "msg": "cut 14px at the bottom by the overflow of section#features > div.wrap > div.grid > article.card.card--row:nth-of-type(1): a fragment run out through its panel's edge (and 1 more like it: \"Office\")",
+     "msg": "cut 14px at the bottom by the overflow of section#features > div.wrap > div.grid > article.card.card--row:nth-of-type(1): a fragment run out through its panel's edge (and 1 more like it: \"Motijheel\")",
      "stop": 5,
-     "crop": "390-06-cut-text.jpg",
+     "crop": "390-05-cut-text.jpg",
      "fix": "give the text room: no overflow clipping a line, no line past its box"
     },
     {
@@ -248,7 +267,7 @@
      "text": "Issue 2041 Ward 4 office",
      "msg": "starts \"color\" (0.9 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--pill (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
      "stop": 3,
-     "crop": "390-04-scroll-reveal.jpg",
+     "crop": "390-02-scroll-reveal.jpg",
      "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view"
     },
     {
@@ -257,18 +276,28 @@
      "sel": "div.app__pane.app__pane--open > div.ui.ui-panel > div.ui-chat__input > span.ui-chat__ph",
      "text": "Write to the reporter",
      "stop": 1,
-     "msg": "5 lines of text in drawn mocks read under 4.5:1 (4 colour pairs), the worst \"Write to the reporter\" in #6c7b71 on #eeede3 at 3.79:1",
+     "msg": "4 lines of text in drawn mocks read under 4.5:1 (2 colour pairs), the worst \"Write to the reporter\" in #6a786f on #eceae2 at 3.85:1",
      "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
-     "crop": "390-02-text-contrast.jpg"
+     "crop": "390-01-text-contrast.jpg"
     },
     {
      "check": "section-gaps",
      "sev": "WARN",
-     "sel": "main#top > section.hero.hero--split / section#issues",
+     "sel": "section#features / section#report",
      "text": "",
-     "stop": 1,
-     "msg": "117px between these sections, -41% against the median 200px",
-     "crop": "390-03-section-gaps.jpg",
+     "stop": 5,
+     "msg": "246px between these sections, +53% against the median 161px of gaps at a change of ground",
+     "crop": "390-06-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#report / section#dhaka",
+     "text": "",
+     "stop": 13,
+     "msg": "201px between these sections, +43% against the median 141px",
+     "crop": "390-10-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -277,19 +306,29 @@
      "sel": "section#features / section#report",
      "text": "",
      "stop": 5,
-     "msg": "282px between these sections, +41% against the median 200px of gaps at a change of ground",
+     "msg": "uneven space at the edge of a band: 93px outside its edge, 153px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
      "crop": "390-07-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
-     "check": "section-gaps",
+     "check": "photo-set",
      "sev": "WARN",
-     "sel": "section#features / section#report",
-     "text": "",
-     "stop": 5,
-     "msg": "uneven space at the edge of a band: 93px outside its edge, 189px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-     "crop": "390-08-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
+     "sel": "div.wrap > div.grid > div.frame.frame--split > img",
+     "text": "pothole.jpg",
+     "stop": 6,
+     "msg": "5 photographs in more than one look: lightness from 0.42 to 0.81; the odd one out is pothole.jpg",
+     "crop": "390-08-photo-set.jpg",
+     "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out"
+    },
+    {
+     "check": "photo-weight",
+     "sev": "WARN",
+     "sel": "div.wrap > div.grid > div.dhaka__wall.span-6 > img.dhaka__a",
+     "text": "rickshaw-painter.jpg",
+     "msg": "4 photographs are 3x or more wider than drawn on the phone, with no srcset: rickshaw-painter.jpg is 1600px (502 KB) for a 342px frame; on a phone it arrives late and its frame shows only its ground until then",
+     "fix": "give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty",
+     "stop": 7,
+     "crop": "390-09-photo-weight.jpg"
     },
     {
      "check": "visual-caption",
@@ -298,11 +337,11 @@
      "text": "Nov 30",
      "msg": "a muted 13px line of 1 row sits 8px under the drawing (svg): it reads as a caption: \"Nov 30\"; no caption or description under any image, render or visual (house rule)",
      "stop": 4,
-     "crop": "390-05-visual-caption.jpg",
+     "crop": "390-04-visual-caption.jpg",
      "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line"
     }
    ],
-   "glAsked": 2
+   "glAsked": 0
   }
  ],
  "notChecked": [
@@ -316,14 +355,9 @@
   "the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion)",
   "hover-move"
  ],
- "shaders": 7,
- "glFallback": {
-  "hosts": 1,
-  "asked": 2,
-  "empty": 0
- },
+ "shaders": 0,
  "hidden": {
-  "screens": 16,
+  "screens": 18,
   "quick": true
  },
  "sweep": {
@@ -345,7 +379,7 @@
  },
  "counts": {
   "FAIL": 0,
-  "WARN": 28
+  "WARN": 32
  },
  "checks": {
   "assets": "PASS",
@@ -378,7 +412,7 @@
   "reduced-motion": "not checked",
   "hidden-content": "PASS",
   "webgl": "PASS",
-  "no-visual": "WARN",
+  "no-visual": "PASS",
   "text-only": "PASS",
   "card-visual": "PASS",
   "hidden-visual": "not checked",
@@ -395,7 +429,7 @@
   "button-picture": "PASS",
   "cta": "PASS",
   "pricing-tiers": "PASS",
-  "copy-headline": "PASS",
+  "copy-headline": "WARN",
   "copy-fact": "PASS",
   "copy-headings": "WARN",
   "copy-buttons": "PASS",
@@ -418,8 +452,8 @@
   "links": "PASS",
   "forms": "not checked",
   "photo-upscale": "PASS",
-  "photo-set": "PASS",
-  "photo-credit": "PASS",
+  "photo-set": "WARN",
+  "photo-credit": "WARN",
   "nav-family": "PASS",
   "nav-labels": "WARN",
   "link-styles": "PASS",
@@ -432,7 +466,7 @@
   "tab-wrap": "PASS",
   "effects-fit": "PASS",
   "fade-cut": "WARN",
-  "photo-weight": "PASS",
+  "photo-weight": "WARN",
   "copy-length": "WARN",
   "nav-current": "WARN",
   "progress-bar": "PASS",
@@ -462,7 +496,7 @@
   "phone-number": "PASS",
   "hero-screen": "PASS",
   "section-height": "PASS",
-  "section-air": "WARN",
+  "section-air": "PASS",
   "one-section": "PASS",
   "one-heading": "PASS",
   "container-edges": "PASS",
@@ -470,7 +504,7 @@
   "split-pair": "PASS",
   "motion-layer": "PASS",
   "count-text": "PASS",
-  "loop-cycle": "WARN",
+  "loop-cycle": "PASS",
   "section-tile": "PASS",
   "empty-area": "PASS",
   "a11y-name": "PASS",

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "frontend/index.html"
+        ],
+        "createdAt": "2026-12-16T20:10:17.763Z",
+        "reason": "Claude: false positive; heading sizes come from the kit's system.css (rendered h1 64px vs 18px lead at 1440), which the static scan of the page's inline CSS does not see"
+      }
+    ]
+  }
+}
