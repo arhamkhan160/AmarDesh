@@ -24,6 +24,13 @@ jobs:
       JWT_SECRET: ci-only-jwt-secret-not-a-real-secret  # signs the e2e test's token
     steps:
       - uses: actions/checkout@v5
+      # Docker Hub has been refusing anonymous pulls from the runners (401 on its token endpoint),
+      # so base images come through Google's public Docker Hub mirror; Docker falls back to Hub if it misses.
+      - name: Pull Docker Hub images through mirror.gcr.io
+        run: |
+          f=/etc/docker/daemon.json
+          { [ -s "$f" ] && sudo cat "$f" || echo '{}'; } | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee "$f.new" >/dev/null
+          sudo mv "$f.new" "$f" && sudo systemctl restart docker
       - name: Database (postgis + pgvector), migrations applied by the image on first start
         run: |
           docker build -f backend/db/Dockerfile -t amardesh-db backend
@@ -140,6 +147,13 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
+      # Docker Hub has been refusing anonymous pulls from the runners (401 on its token endpoint),
+      # so base images come through Google's public Docker Hub mirror; Docker falls back to Hub if it misses.
+      - name: Pull Docker Hub images through mirror.gcr.io
+        run: |
+          f=/etc/docker/daemon.json
+          { [ -s "$f" ] && sudo cat "$f" || echo '{}'; } | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee "$f.new" >/dev/null
+          sudo mv "$f.new" "$f" && sudo systemctl restart docker
       - name: Build and smoke test
         run: |
           echo "UI=ghcr.io/${GITHUB_REPOSITORY,,}-ui" >> "$GITHUB_ENV"
