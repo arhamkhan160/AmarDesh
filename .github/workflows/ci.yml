@@ -70,7 +70,7 @@ jobs:
         if: failure()
         run: for c in db $(cut -d' ' -f1 services.txt 2>/dev/null); do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done
       - name: Push service images to GitHub Container Registry
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
@@ -112,14 +112,14 @@ jobs:
           path: frontend/playwright-report
           retention-days: 7
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: frontend/dist
 
   pages:
     name: Deploy frontend to GitHub Pages
     needs: frontend
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -150,7 +150,7 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q AmarDesh
           curl -fsS http://localhost:8080/app/ | grep -q 'id="root"'
       - name: Push to GitHub Container Registry
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker tag "$UI:$GITHUB_SHA" "$UI:latest"
