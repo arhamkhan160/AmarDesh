@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 // ponytail: landing page is plain HTML on the design kit in public/assets; the app is React under /app/.
 export default defineConfig({
   plugins: [react()],
+  base: './', // relative URLs: works at / locally and under /AmarDesh/ on GitHub Pages
   server: { host: true, port: 5173 },
   build: {
     assetsDir: '_app', // public/assets holds the design kit; keep Vite's bundles out of it

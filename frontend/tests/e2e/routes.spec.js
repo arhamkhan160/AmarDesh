@@ -33,7 +33,8 @@ test.describe('landing page', () => {
 
   test('every link into the app lands on a working view', async ({ page }) => {
     await page.goto('/')
-    const hrefs = await page.$$eval('a[href^="/app"]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))])
+    // relative hrefs (app/...) so the site also works under a subpath like GitHub Pages
+    const hrefs = await page.$$eval('a[href^="app/"]', (as) => [...new Set(as.map((a) => a.href))])
     expect(hrefs.length).toBeGreaterThan(0)
     for (const href of hrefs) {
       await page.goto('about:blank')
