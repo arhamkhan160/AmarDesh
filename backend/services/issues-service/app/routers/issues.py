@@ -23,6 +23,17 @@ def _redact_if_anonymous(issue: dict, viewer: CurrentUser) -> dict:
     return issue
 
 
+@router.get("/me")
+async def me(user: CurrentUser = Depends(get_current_user)):
+    """The signed-in user's profile as the services see it (the frontend's role switch)."""
+    return {
+        "id": user.id,
+        "role": user.role,
+        "jurisdiction_id": user.jurisdiction_id,
+        "citizen_tier": user.citizen_tier,
+    }
+
+
 @router.post("/issues", response_model=IssueOut, status_code=201)
 async def create_issue(
     payload: IssueCreate,

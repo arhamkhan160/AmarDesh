@@ -4,3 +4,4 @@ shots
 .taste-skill/chrome-*
 test-results
 playwright-report
+*.local

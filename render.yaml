@@ -38,7 +38,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
       - key: IMGBB_API_KEY
         sync: false
@@ -55,7 +57,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
 
   - type: web
@@ -70,7 +74,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
 
   - type: web
@@ -85,7 +91,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
 
   - type: web
@@ -100,7 +108,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
 
   - type: web
@@ -115,7 +125,9 @@ services:
       - fromGroup: amardesh-shared
       - key: DATABASE_URL  # Supabase session pooler string
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: SUPABASE_JWT_SECRET  # legacy HS256 tokens
+        sync: false
+      - key: SUPABASE_JWKS_URL  # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json (ES256 tokens)
         sync: false
 
   - type: web
@@ -129,6 +141,8 @@ services:
     envVars:
       - key: PORT
         value: "80"
+      - key: CORS_ORIGIN  # the GitHub Pages frontend
+        value: https://arhamkhan160.github.io
       - key: ISSUES_UPSTREAM
         value: https://amardesh-issues.onrender.com
       - key: BUSINESS_UPSTREAM

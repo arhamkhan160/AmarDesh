@@ -19,8 +19,19 @@ server {
   # https upstreams (Render): send SNI, and the upstream's own Host so its router finds it
   proxy_ssl_server_name on;
 
+  # CORS for the browser app (GitHub Pages, or Vite locally): only CORS_ORIGIN
+  # gets the headers; an empty value isn't sent, so other origins are refused.
+  set $cors "";
+  if ($http_origin = "${CORS_ORIGIN}") { set $cors $http_origin; }
+  add_header Access-Control-Allow-Origin $cors always;
+  add_header Access-Control-Allow-Headers "authorization, content-type" always;
+  add_header Access-Control-Allow-Methods "GET, POST, PATCH, DELETE, OPTIONS" always;
+  add_header Access-Control-Max-Age 86400 always;
+  add_header Vary Origin always;
+  if ($request_method = OPTIONS) { return 204; }
+
   # ── issues-service (§12.1) ──
-  location ~ ^/(categories|issues|review-queue|jurisdictions|media) {
+  location ~ ^/(me|categories|issues|review-queue|jurisdictions|media)(/|$) {
     set $upstream ${ISSUES_UPSTREAM};
     proxy_pass $upstream;
     proxy_set_header Host $proxy_host;

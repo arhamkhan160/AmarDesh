@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CATEGORIES, STATUSES, ROLES, SEED, timeAgo, sevLevel } from './data.js'
+import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms } from './api.js'
 
 const Map3D = lazy(() => import('./Map3D.jsx'))
 
@@ -36,13 +37,29 @@ function useHashRoute() {
 
 export default function App() {
   const [rawView, param] = useHashRoute()
-  // ponytail: role is a demo switch until the API sends the signed-in user's role (users.role)
-  const [role, setRole] = useStored('amardesh.role', 'citizen')
+  // Sample-data mode: the role is a demo switch and changes live in localStorage.
+  const [demoRole, setRole] = useStored('amardesh.role', 'citizen')
   const [mine, setMine] = useStored('amardesh.mine', [])
-  // ponytail: status changes live in localStorage until PATCH /api/issues/{id} exists
   const [edits, setEdits] = useStored('amardesh.edits', {})
   const [toast, setToast] = useState(null)
-  const issues = useMemo(() => [...mine, ...SEED].map((i) => (edits[i.id] ? { ...i, ...edits[i.id] } : i)), [mine, edits])
+  const demoIssues = useMemo(() => [...mine, ...SEED].map((i) => (edits[i.id] ? { ...i, ...edits[i.id] } : i)), [mine, edits])
+
+  // Live mode: Supabase session, then the signed-in user's role and issues from the API.
+  const [session, setSession] = useState(undefined)
+  const [live, setLive] = useState(null)
+  const [loadErr, setLoadErr] = useState('')
+  useEffect(() => {
+    if (!LIVE) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  const reload = () => loadAll().then((d) => { setLive(d); setLoadErr('') }, (e) => setLoadErr(e.message))
+  const userId = session?.user?.id
+  useEffect(() => { if (LIVE && userId) reload(); else setLive(null) }, [userId])
+
+  const role = LIVE ? live?.me.role ?? 'citizen' : demoRole
+  const issues = LIVE ? live?.issues ?? [] : demoIssues
 
   const allowed = [...TABS[role].map(([id]) => id), 'issues', ...(role === 'citizen' ? ['report', 'mine'] : [])]
   const view = allowed.includes(rawView) ? rawView : HOME[role]
@@ -50,18 +67,30 @@ export default function App() {
   const say = (text) => setToast({ text, key: Date.now() })
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
 
-  const addReport = (issue) => {
-    setMine([issue, ...mine])
+  const addReport = async (issue) => {
+    if (LIVE) {
+      const sent = await sendReport(issue)
+      await reload()
+      issue = { id: sent.id }
+    } else setMine([issue, ...mine])
     buzz()
-    say('Report sent. The ward office can see it now.')
+    say(LIVE ? 'Report sent. The ward office will verify it.' : 'Report sent. The ward office can see it now.')
     location.hash = `#mine/${issue.id}`
   }
-  const act = (issue, status, text) => {
+  const act = async (issue, status, text) => {
     buzz()
+    if (LIVE) {
+      try { await moveIssue(issue, status, text); await reload(); say(`${issue.title}: ${text}`) } catch (e) { say(e.message) }
+      return
+    }
     transition(() => setEdits({ ...edits, [issue.id]: { status, updates: [...issue.updates, { at: new Date().toISOString(), by: issue.ward ? `${issue.ward} office` : OFFICE[role], text, status }] } }))
     say(`${issue.title}: ${STATUSES[status]}`)
   }
   const switchRole = (r) => { transition(() => setRole(r)); location.hash = `#${HOME[r]}` }
+
+  if (LIVE && session === undefined) return null
+  if (LIVE && !session) return <SignIn />
+  if (LIVE && !live) return <div className="ad ad-gate"><p className="ad-lead" role="status">{loadErr || 'Loading your issues'}</p>{loadErr && <button type="button" className="btn btn--primary" onClick={reload}>Try again</button>}</div>
 
   return (
     <div className="ad" data-role={role}>
@@ -72,11 +101,18 @@ export default function App() {
             <a key={id} href={`#${id}`} className="ad-tab" aria-current={view === id ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
-        <div className="ad-role" role="radiogroup" aria-label="View as">
-          {Object.entries(ROLES).map(([k, v]) => (
-            <button key={k} type="button" role="radio" aria-checked={role === k} className="ad-role__opt" onClick={() => switchRole(k)}>{v}</button>
-          ))}
-        </div>
+        {LIVE ? (
+          <div className="ad-role">
+            <span className="ad-role__opt" aria-checked="true">{ROLES[role]}</span>
+            <button type="button" className="ad-role__opt" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button>
+          </div>
+        ) : (
+          <div className="ad-role" role="radiogroup" aria-label="View as">
+            {Object.entries(ROLES).map(([k, v]) => (
+              <button key={k} type="button" role="radio" aria-checked={role === k} className="ad-role__opt" onClick={() => switchRole(k)}>{v}</button>
+            ))}
+          </div>
+        )}
         {role === 'citizen' && <a className="btn btn--primary btn--sm ad-press" href="#report" aria-current={view === 'report' ? 'page' : undefined}>Report an issue</a>}
       </header>
       <main className="ad-main" id="main">
@@ -118,7 +154,7 @@ const NEXT = {
 function Actions({ issue, act, small }) {
   return (
     <div className="ad-actions">
-      {NEXT[issue.status].map(([to, label, text], n) => (
+      {(issue.next ?? NEXT[issue.status]).map(([to, label, text], n) => (
         <button key={to} type="button" className={`btn ${n === 0 ? 'btn--primary' : 'btn--secondary'}${small ? ' btn--sm' : ''} ad-press`} onClick={() => act(issue, to, text)}>{label}</button>
       ))}
     </div>
@@ -400,10 +436,17 @@ const EMPTY = { title: '', category: '', description: '', area: '' }
 function ReportView({ onSubmit }) {
   const [f, setF] = useState(EMPTY)
   const [photo, setPhoto] = useState(null)
+  const [file, setFile] = useState(null)
+  const [extra, setExtra] = useState({})
+  const [sending, setSending] = useState(false)
+  const [sendErr, setSendErr] = useState('')
   const [loc, setLoc] = useState(null)
   const [locMsg, setLocMsg] = useState('')
   const [errors, setErrors] = useState({})
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  // Live mode: each category's own fields (backend form_schema: select, boolean, text).
+  const catFields = LIVE ? categoryForms().find((c) => c.slug === f.category)?.form_schema.fields ?? [] : []
+  const setX = (k, v) => setExtra({ ...extra, [k]: v })
 
   const locate = () => {
     if (!navigator.geolocation) return setLocMsg('This browser cannot share a location. Write the area instead.')
@@ -417,32 +460,43 @@ function ReportView({ onSubmit }) {
 
   const pickPhoto = (e) => {
     const file = e.target.files?.[0]
+    setFile(file ?? null)
     if (!file) return setPhoto(null)
     const r = new FileReader()
     r.onload = () => setPhoto(r.result)
     r.readAsDataURL(file)
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const err = {}
     if (!photo) err.photo = 'Add a photo of the problem.'
     if (!f.category) err.category = 'Pick the category that fits best.'
     if (!f.title.trim()) err.title = 'Write a short title, like “Pothole by the bus stop”.'
     if (!loc && !f.area.trim()) err.where = 'Share your location, or write the area.'
+    if (LIVE && !loc) err.where = 'Share your location so the ward office can find it.'
+    for (const fd of catFields) if (fd.required && (extra[fd.key] ?? '') === '') err[`x-${fd.key}`] = `Answer “${fd.label}”.`
     setErrors(err)
     if (Object.keys(err).length) {
       navigator.vibrate?.([10, 40, 10])
       document.getElementById(`r-${Object.keys(err)[0]}`)?.focus()
       return
     }
-    onSubmit({
-      id: `new-${Date.now()}`, own: true, title: f.title.trim(), category: f.category, status: 'pending',
-      description: f.description.trim() || f.title.trim(), area: f.area.trim() || 'Your location',
-      latitude: loc?.latitude ?? null, longitude: loc?.longitude ?? null, severity_score: 0, reports: 1,
-      created_at: new Date().toISOString(), photo,
-      updates: [{ at: new Date().toISOString(), by: 'Reporter', text: 'Report sent with 1 photo.' }],
-    })
+    setSending(true); setSendErr('')
+    try {
+      await onSubmit({
+        id: `new-${Date.now()}`, own: true, title: f.title.trim(), category: f.category, status: 'pending',
+        description: f.description.trim() || f.title.trim(), area: f.area.trim() || 'Your location',
+        latitude: loc?.latitude ?? null, longitude: loc?.longitude ?? null, severity_score: 0, reports: 1,
+        created_at: new Date().toISOString(), photo,
+        updates: [{ at: new Date().toISOString(), by: 'Reporter', text: 'Report sent with 1 photo.' }],
+        file, slug: f.category, fields: extra, // live mode
+      })
+    } catch (e) {
+      setSendErr(e.message)
+    } finally {
+      setSending(false)
+    }
   }
 
   const field = (id) => ({ id: `r-${id}`, 'aria-invalid': errors[id] ? 'true' : undefined, 'aria-describedby': errors[id] ? `r-${id}-err` : undefined })
@@ -474,6 +528,23 @@ function ReportView({ onSubmit }) {
             </div>
             <Err id="category" />
           </fieldset>
+          {catFields.map((fd) => (
+            <div className="field" key={fd.key}>
+              <label htmlFor={`r-x-${fd.key}`}>{fd.label}</label>
+              {fd.type === 'text'
+                ? <input {...field(`x-${fd.key}`)} type="text" value={extra[fd.key] ?? ''} onChange={(e) => setX(fd.key, e.target.value)} />
+                : (
+                  <select {...field(`x-${fd.key}`)} value={fd.type === 'boolean' ? String(extra[fd.key] ?? '') : extra[fd.key] ?? ''}
+                    onChange={(e) => setX(fd.key, fd.type === 'boolean' ? (e.target.value === '' ? '' : e.target.value === 'true') : e.target.value)}>
+                    <option value="">Choose</option>
+                    {fd.type === 'boolean'
+                      ? [['true', 'Yes'], ['false', 'No']].map(([v, l]) => <option key={v} value={v}>{l}</option>)
+                      : fd.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                )}
+              <Err id={`x-${fd.key}`} />
+            </div>
+          ))}
           <div className="field">
             <label htmlFor="r-title">Title</label>
             <input {...field('title')} type="text" maxLength={255} value={f.title} onChange={set('title')} autoComplete="off" />
@@ -494,9 +565,43 @@ function ReportView({ onSubmit }) {
             <Err id="where" />
           </div>
         </div>
-        <div className="btn-row"><button className="btn btn--primary ad-press" type="submit">Send the report</button></div>
-        <p className="form__status" role="status">{Object.keys(errors).length ? `${Object.keys(errors).length} field${Object.keys(errors).length > 1 ? 's' : ''} to fix.` : ''}</p>
+        <div className="btn-row"><button className="btn btn--primary ad-press" type="submit" disabled={sending}>{sending ? 'Sending' : 'Send the report'}</button></div>
+        <p className="form__status" role="status">{sendErr || (Object.keys(errors).length ? `${Object.keys(errors).length} field${Object.keys(errors).length > 1 ? 's' : ''} to fix.` : '')}</p>
       </form>
     </section>
+  )
+}
+
+// Live mode only: Supabase Auth email + password. New accounts are citizens (migration 009).
+function SignIn() {
+  const [mode, setMode] = useState('in')
+  const [f, setF] = useState({ name: '', email: '', password: '' })
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true); setMsg('')
+    const { email, password } = f
+    const { data, error } = mode === 'in'
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: location.href.split('#')[0] } })
+    setBusy(false)
+    if (error) return setMsg(error.message)
+    if (mode === 'up' && !data.session) setMsg('Check your email for a link to confirm your account, then sign in.')
+  }
+  return (
+    <div className="ad ad-gate">
+      <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
+      <form className="form ad-form ad-signin" onSubmit={submit}>
+        <h1 className="ad-h1">{mode === 'in' ? 'Sign in' : 'Create an account'}</h1>
+        {mode === 'up' && <div className="field"><label htmlFor="s-name">Your name</label><input id="s-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></div>}
+        <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required /></div>
+        <div className="field"><label htmlFor="s-password">Password</label><input id="s-password" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} value={f.password} onChange={set('password')} required /></div>
+        <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={busy}>{busy ? 'One moment' : mode === 'in' ? 'Sign in' : 'Create account'}</button></div>
+        <p className="form__status" role="status">{msg}</p>
+        <p><button type="button" className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setMsg('') }}>{mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}</button></p>
+      </form>
+    </div>
   )
 }
