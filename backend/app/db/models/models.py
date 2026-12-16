@@ -2,16 +2,24 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import datetime
-from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, String, Text, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Enum, Float, ForeignKey, String, Text, func
 
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 
-class UserRole(strm, enum.Enum):
+def _coords(prefix: str) -> tuple[CheckConstraint, CheckConstraint]:
+    # NULL passes a CHECK, so these also fit the nullable address coordinates.
+    return (
+        CheckConstraint("latitude BETWEEN -90 AND 90", name=f"ck_{prefix}_latitude"),
+        CheckConstraint("longitude BETWEEN -180 AND 180", name=f"ck_{prefix}_longitude"),
+    )
+
+
+class UserRole(str, enum.Enum):
     citizen= "citizen"
     admin= "admin"
-    authority= "authoritty"
+    authority= "authority"
 
 class IssueCategory(str,enum.Enum):
     pothole = "pothole"
@@ -31,13 +39,18 @@ class IssueStatus(str, enum.Enum):
     rejected = "rejected"
 
 class AddressType(str, enum.Enum):
-    parmanent= "permanent"
+    permanent= "permanent"
     temporary= "temporary"
     office = "office"
     shelter = "shelter"
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("length(trim(email)) > 0", name="ck_users_email_not_blank"),
+        CheckConstraint("length(trim(full_name)) > 0", name="ck_users_full_name_not_blank"),
+        CheckConstraint("trust_score BETWEEN 0 AND 100", name="ck_users_trust_score"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -100,21 +113,22 @@ class User(Base):
         onupdate= func.now(),
     )
 
-    current_locationm: Mapped["UserLocation | None"] = relationship(
+    current_location: Mapped["UserLocation | None"] = relationship(
         "UserLocation",
         back_populates="user",
         uselist= False,
         cascade= "all, delete-orphan",
     )
 
-    address: Mapped[list["UserAddress"]] = relationship(
+    addresses: Mapped[list["UserAddress"]] = relationship(
         "UserAddress",
-        back_populates= "user"
+        back_populates= "user",
         cascade="all, delete-orphan"
     )
 
 class UserLocation(Base):
     __tablename__= "user_location"
+    __table_args__ = _coords("user_location")
     id: Mapped[uuid.UUID]= mapped_column(
         UUID(as_uuid= True),
         primary_key= True,
@@ -158,6 +172,7 @@ class UserLocation(Base):
 
 class UserAddress(Base):
     __tablename__ = "user_addresses"
+    __table_args__ = _coords("user_addresses")
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -232,6 +247,11 @@ class UserAddress(Base):
 
 class Issue(Base):
     __tablename__= "issues"
+    __table_args__ = (
+        *_coords("issues"),
+        CheckConstraint("length(trim(title)) > 0", name="ck_issues_title_not_blank"),
+        CheckConstraint("severity_score BETWEEN 0 AND 10", name="ck_issues_severity_score"),
+    )
 
     id: Mapped[uuid.UUID]= mapped_column(
         UUID(as_uuid= True),
@@ -251,29 +271,29 @@ class Issue(Base):
     )
 
     category: Mapped[IssueCategory]= mapped_column(
-        enum(IssueCategory, name="issue_category_enum"),
+        Enum(IssueCategory, name="issue_category_enum"),
         nullable= False,
     )
 
     status: Mapped[IssueStatus]= mapped_column(
-        enum(IssueStatus, name= "issue_status_enum"),
+        Enum(IssueStatus, name= "issue_status_enum"),
         nullable= False,
     )
 
-    severity_score: Mapped[float]= mapped_column(
-        float,
+    severity_score: Mapped[Float]= mapped_column(
+        Float,
         nullable= False,
         default= 0.0,
         server_default= "0.0"
     )
 
-    latitude: Mapped[float]= mapped_column(
-        float,
+    latitude: Mapped[Float]= mapped_column(
+        Float,
         nullable= False,
     )
 
-    longitude: Mapped[float]= mapped_column(
-        float,
+    longitude: Mapped[Float]= mapped_column(
+        Float,
         nullable= False,
     )
 
@@ -283,8 +303,8 @@ class Issue(Base):
     )
 
     reporter_id: Mapped[uuid.UUID]= mapped_column(
-        uuid(as_uuid= True),
-        ForeignKey("user_id",ondelete="CASCADE"),
+        UUID(as_uuid= True),
+        ForeignKey("users.id",ondelete="CASCADE"),
         nullable= False,
         index= True,
     )

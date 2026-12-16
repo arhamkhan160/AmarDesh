@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -35,7 +35,7 @@ def cors():
 
 
 @app.get("/api/health")
-async def health_check():
+async def health_check(response: Response):
     try:
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
@@ -46,6 +46,7 @@ async def health_check():
         }
 
     except Exception as e:
+        response.status_code = 503  # load balancers and docker healthchecks read the status, not the body
         return {
             "status": "unhealthy",
             "database": "disconnected",

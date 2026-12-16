@@ -14,7 +14,6 @@ engine = create_async_engine(
 )
 
 
-# Create async session factory
 SessionLocal = async_sessionmaker(
     bind=engine,
     class_=AsyncSession,
@@ -24,7 +23,6 @@ SessionLocal = async_sessionmaker(
 )
 
 
-# Base class for all models
 Base = declarative_base()
 
 
