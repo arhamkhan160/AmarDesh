@@ -23,8 +23,8 @@ export const STATUSES = {
 
 export const ROLES = { citizen: 'Citizen', authority: 'Ward office', admin: 'Admin' }
 
-// status colours shared by the CSS chips and the 3D map columns
-export const STATUS_COLOUR = { pending: '#c8102e', in_progress: '#f5c518', resolved: '#1f8a4c', rejected: '#8a948f' }
+// status colours shared by the CSS chips and the map tags
+export const STATUS_COLOUR = { pending: '#d42a3c', in_progress: '#e8a317', resolved: '#006a4e', rejected: '#8a948f' }
 
 const ago = (min) => new Date(Date.now() - min * 60000).toISOString()
 

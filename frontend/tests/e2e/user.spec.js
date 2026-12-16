@@ -69,7 +69,7 @@ test.describe('citizen', () => {
   test('detail links to map and OpenStreetMap', async ({ page }) => {
     await open(page, 'citizen', 'issues/2041')
     await expect(page.getByRole('link', { name: 'Open in OpenStreetMap' })).toHaveAttribute('href', /mlat=23.8069&mlon=90.3687/)
-    await page.getByRole('link', { name: 'See it on the 3D map' }).click()
+    await page.getByRole('link', { name: 'See it on the map' }).click()
     await expect(page).toHaveURL(/#map\/2041$/)
   })
 })
