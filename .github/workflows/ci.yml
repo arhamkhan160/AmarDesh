@@ -20,6 +20,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      JWT_SECRET: ci-only-jwt-secret-not-a-real-secret  # signs the e2e test's token
     steps:
       - uses: actions/checkout@v5
       - name: Database (postgis + pgvector), migrations applied by the image on first start
@@ -39,7 +41,7 @@ jobs:
             docker build -f "$d/Dockerfile" -t "$repo-$s:$GITHUB_SHA" backend
             # CI-only values; nothing here is a real secret.
             docker run -d --name "$s" --network ci -p "$port:8000" \
-              -e DATABASE_URL=postgresql://postgres:test@db:5432/test \
+              -e DATABASE_URL=postgresql://postgres:test@db:5432/test -e SUPABASE_JWT_SECRET="$JWT_SECRET" \
               "$repo-$s:$GITHUB_SHA"
             echo "$s $port" >> services.txt
             port=$((port+1))
@@ -55,6 +57,13 @@ jobs:
           curl -fsS -m 10 http://localhost:9100/healthz
           # through the gateway to issues-service (public route, needs the DB)
           curl -fsS -m 10 http://localhost:9100/categories | grep -q pothole
+      - name: Rate limit end to end (21 issue submits through the gateway)
+        run: |
+          # serves a sample photo for ai-engine to fetch
+          docker run -d --name img --network ci -v "$PWD/frontend/public/img:/img:ro" python:3.11-alpine python -m http.server 8000 -d /img
+          docker run --rm --network ci -v "$PWD/backend/tests:/tests:ro" \
+            -e SUPABASE_JWT_SECRET="$JWT_SECRET" -e MEDIA_URL=http://img:8000/issues/pothole.jpg \
+            "ghcr.io/${GITHUB_REPOSITORY,,}-issues-service:$GITHUB_SHA" python /tests/e2e_rate_limit.py
       - name: Service logs
         if: failure()
         run: for c in db $(cut -d' ' -f1 services.txt 2>/dev/null); do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done
