@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CATEGORIES, STATUSES, ROLES, SEED, timeAgo, sevLevel } from './data.js'
-import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsList, listUsers, setUserRole } from './api.js'
+import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsList, listUsers, setUserRole, loadPublic } from './api.js'
 
 const Map3D = lazy(() => import('./Map3D.jsx'))
+
+// The AmarDesh logo, on a cream chip so it reads on the dark green bars.
+const Logo = () => <a className="ad-logo" href="../"><img src="../img/logo.webp" alt="AmarDesh home" width="360" height="215" /></a>
 
 const TABS = {
   citizen: [['issues', 'Issues'], ['map', 'Map'], ['mine', 'Your reports']],
@@ -83,7 +86,7 @@ export default function App() {
       issue = { id: sent.id }
     } else setMine([issue, ...mine])
     buzz()
-    say(LIVE ? 'Report sent. The ward office will verify it.' : 'Report sent. The ward office can see it now.')
+    say(LIVE ? 'Filed. Your ward office has it now.' : 'Filed. It’s on your ward office’s desk.')
     location.hash = `#mine/${issue.id}`
   }
   const act = async (issue, status, text) => {
@@ -98,13 +101,14 @@ export default function App() {
   const switchRole = (r) => { transition(() => setRole(r)); location.hash = `#${HOME[r]}` }
 
   if (LIVE && session === undefined) return null
-  if (LIVE && !session) return <SignIn />
+  // The map is public: anyone can see where each verified problem is, signed in or not.
+  if (LIVE && !session) return rawView === 'map' ? <PublicMap focusId={param} /> : <SignIn />
   if (LIVE && !live) return <Wait err={loadErr?.message} retrying={retrying} onRetry={() => { tries.current = 0; setLoadErr(null); reload() }} />
 
   return (
     <div className="ad" data-role={role}>
       <header className="ad-bar ground-inverse">
-        <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
+        <Logo />
         <nav className="ad-tabs" aria-label="App">
           {TABS[role].map(([id, label]) => (
             <a key={id} href={`#${id}`} className="ad-tab" aria-current={view === id ? 'page' : undefined}>{label}</a>
@@ -122,7 +126,7 @@ export default function App() {
             ))}
           </div>
         )}
-        {role === 'citizen' && <a className="btn btn--primary btn--sm ad-press" href="#report" aria-current={view === 'report' ? 'page' : undefined}>Report an issue</a>}
+        {role === 'citizen' && <a className="btn btn--primary btn--sm ad-press" href="#report" aria-current={view === 'report' ? 'page' : undefined}>Report it now</a>}
       </header>
       <main className="ad-main" id="main">
         {view === 'report' && <ReportView onSubmit={addReport} />}
@@ -130,7 +134,7 @@ export default function App() {
         {view === 'queue' && <QueueView issues={issues} act={act} />}
         {view === 'overview' && <OverviewView issues={issues} role={role} />}
         {view === 'people' && <PeopleView meId={live?.me.id} say={say} />}
-        {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} empty="You have not sent a report yet." />}
+        {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} empty="You haven’t filed a case yet. Your street is counting on you." />}
         {view === 'issues' && <IssuesView issues={issues} selectedId={param} base="issues" role={role} act={act} />}
       </main>
       <div className="ad-toast-slot" role="status" aria-live="polite">
@@ -171,7 +175,7 @@ function Actions({ issue, act, small }) {
   )
 }
 
-function IssuesView({ issues, selectedId, base, role, act, empty = 'No issues match these filters.' }) {
+function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matches. Loosen the filters.' }) {
   const [status, setStatus] = useState('all')
   const [category, setCategory] = useState('all')
   const [q, setQ] = useState('')
@@ -187,11 +191,11 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'No issues ma
     <div className="ad-split">
       <section className="ad-list" aria-labelledby="list-h">
         <div className="ad-list__head">
-          <h1 id="list-h" className="ad-h1">{base === 'mine' ? 'Your reports' : role === 'citizen' ? 'Issues near you' : 'All issues'}</h1>
+          <h1 id="list-h" className="ad-h1">{base === 'mine' ? 'Your cases on the record' : role === 'citizen' ? 'What’s broken near you' : 'The city’s case file'}</h1>
           <label className="ad-search">
             <span className="visually-hidden">Search issues</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
-            <input type="search" placeholder="Search by area or problem" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" placeholder="Search an area or a problem" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           <div className="ad-filters" role="group" aria-label="Status">
             {['all', ...Object.keys(STATUSES)].map((s) => (
@@ -208,7 +212,7 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'No issues ma
             </select>
           </label>
         </div>
-        {shown.length === 0 ? <p className="ad-empty">{empty} {base === 'mine' && <a className="link" href="#report">Report an issue</a>}</p> : (
+        {shown.length === 0 ? <p className="ad-empty">{empty} {base === 'mine' && <a className="link" href="#report">File your first report</a>}</p> : (
           <ul className="ad-rows">
             {shown.map((i, n) => (
               <li key={i.id} style={{ '--n': n }}>
@@ -279,7 +283,7 @@ function IssueDetail({ issue, role, act }) {
           ? <li className="is-done is-rejected">Rejected</li>
           : STEPS.map((s, n) => <li key={s} className={n <= at ? 'is-done' : ''}>{STATUSES[s]}</li>)}
       </ol>
-      <h3 className="ad-h3">Updates</h3>
+      <h3 className="ad-h3">On the record</h3>
       <ul className="ad-thread">
         {issue.updates.map((u, n) => (
           <li key={n} className={u.by === 'Reporter' ? 'is-me' : ''}>
@@ -296,7 +300,7 @@ function IssueDetail({ issue, role, act }) {
   )
 }
 
-function MapView({ issues, focusId }) {
+function MapView({ issues, focusId, readOnly }) {
   const [status, setStatus] = useState(focusId ? 'all' : 'open')
   const located = issues.filter((i) => i.latitude != null && i.longitude != null)
   const shown = located.filter((i) => status === 'all' || (status === 'open' ? ['pending', 'in_progress'].includes(i.status) : i.status === status))
@@ -304,8 +308,8 @@ function MapView({ issues, focusId }) {
   return (
     <section className="ad-mapview" aria-labelledby="map-h">
       <div className="ad-mapview__side">
-        <h1 id="map-h" className="ad-h1">Issue map</h1>
-        <p className="ad-meta">Each tag is one issue, with its photo and a status ring. Tap a tag to open it.</p>
+        <h1 id="map-h" className="ad-h1">Dhaka’s broken streets, mapped</h1>
+        <p className="ad-meta">Every tag is a case, with its photo and a status ring. Tap one to see where it stands.{readOnly && ' Open to every citizen: every verified case in Dhaka, no account needed.'}</p>
         <div className="ad-filters" role="group" aria-label="Show">
           {[['open', 'Open'], ['all', 'All'], ...Object.entries(STATUSES)].map(([k, v]) => (
             <button key={k} type="button" className={`ad-filter ad-filter--${k}`} aria-pressed={status === k} onClick={() => setStatus(k)}>{v}</button>
@@ -321,11 +325,11 @@ function MapView({ issues, focusId }) {
               </button>
             </li>
           ))}
-          {shown.length === 0 && <li className="ad-empty">No issues with a pinned spot here.</li>}
+          {shown.length === 0 && <li className="ad-empty">Nothing broken here. Yet.</li>}
         </ul>
       </div>
-      <Suspense fallback={<div className="ad-map3d ad-map3d--off"><p>Loading the map</p></div>}>
-        <Map3D issues={shown} focusId={focusId} onPick={pick} />
+      <Suspense fallback={<div className="ad-map3d ad-map3d--off"><p>Unfolding the map</p></div>}>
+        <Map3D issues={shown} focusId={focusId} onPick={pick} readOnly={readOnly} />
       </Suspense>
     </section>
   )
@@ -338,8 +342,8 @@ function QueueView({ issues, act }) {
     <section className="ad-queue" aria-labelledby="queue-h">
       <div className="ad-queue__head">
         <div>
-          <h1 id="queue-h" className="ad-h1">Ward office queue</h1>
-          <p className="ad-meta">Most severe first. Move an issue on and the reporter sees the update.</p>
+          <h1 id="queue-h" className="ad-h1">Today’s desk, worst first</h1>
+          <p className="ad-meta">The most severe cases sit on top. Move one on and the citizen who filed it sees it at once.</p>
         </div>
         <p className="ad-meta">{rejected.length} rejected</p>
       </div>
@@ -362,7 +366,7 @@ function QueueView({ issues, act }) {
                     </div>
                   </li>
                 ))}
-                {list.length === 0 && <li className="ad-empty">Nothing here.</li>}
+                {list.length === 0 && <li className="ad-empty">Desk clear.</li>}
               </ul>
             </section>
           )
@@ -401,11 +405,11 @@ function OverviewView({ issues, role }) {
   const urgent = [...open].sort((a, b) => b.severity_score - a.severity_score).slice(0, 3)
   return (
     <section className="ad-overview" aria-labelledby="ov-h">
-      <h1 id="ov-h" className="ad-h1">City overview</h1>
+      <h1 id="ov-h" className="ad-h1">The state of the city</h1>
       {issues.length === 0 && (
         <div className="ad-start">
-          <h2 className="ad-start__h">No reports yet</h2>
-          <p>When citizens send reports, the numbers, the most severe issues and each ward office's load appear here.</p>
+          <h2 className="ad-start__h">The record is empty</h2>
+          <p>The moment citizens start filing, the numbers, the worst cases and every ward office’s load land here.</p>
           {LIVE && role === 'admin' && <p>Meanwhile, give ward offices their accounts: on <a className="link" href="#people">People</a>, set someone's role to Ward office and pick their ward.</p>}
         </div>
       )}
@@ -417,8 +421,8 @@ function OverviewView({ issues, role }) {
       </dl>
       <div className="ad-ov-grid">
         <section className="ad-panel" aria-labelledby="ov-urgent">
-          <h2 id="ov-urgent" className="ad-panel__h">Most severe open issues</h2>
-          {urgent.length === 0 && <p className="ad-panel__empty">No open issues right now.</p>}
+          <h2 id="ov-urgent" className="ad-panel__h">Worst open cases</h2>
+          {urgent.length === 0 && <p className="ad-panel__empty">No open cases. The streets are clean, for now.</p>}
           <ol className="ad-urgent">
             {urgent.map((i) => (
               <li key={i.id}><a className="ad-urgent__row" href={`#issues/${i.id}`}><Thumb issue={i} /><span className="ad-row__text"><b>{i.title}</b><span>{i.area} · {i.ward}</span></span><Severity score={i.severity_score} /></a></li>
@@ -426,8 +430,8 @@ function OverviewView({ issues, role }) {
           </ol>
         </section>
         <section className="ad-panel" aria-labelledby="ov-cat">
-          <h2 id="ov-cat" className="ad-panel__h">Reports by category</h2>
-          {byCat.length === 0 && <p className="ad-panel__empty">Counts appear after the first report.</p>}
+          <h2 id="ov-cat" className="ad-panel__h">What Dhaka complains about</h2>
+          {byCat.length === 0 && <p className="ad-panel__empty">The tally starts with the first report.</p>}
           <ul className="ad-bars">
             {byCat.map(([k, n]) => (
               <li key={k}><span>{CATEGORIES[k]}</span><i style={{ '--k': n / maxCat }} /><b className="ad-num">{n}</b></li>
@@ -435,8 +439,8 @@ function OverviewView({ issues, role }) {
           </ul>
         </section>
         <section className="ad-panel ad-panel--wide" aria-labelledby="ov-wards">
-          <h2 id="ov-wards" className="ad-panel__h">Ward offices</h2>
-          {wards.length === 0 ? <p className="ad-panel__empty">Each ward office's open and resolved counts show here once it receives reports.</p> : (
+          <h2 id="ov-wards" className="ad-panel__h">Ward office scorecard</h2>
+          {wards.length === 0 ? <p className="ad-panel__empty">Each office’s open and fixed counts show up here once cases reach it.</p> : (
           <table className="ad-table">
             <thead><tr><th scope="col">Office</th><th scope="col">Open</th><th scope="col">Resolved</th><th scope="col">Worst open severity</th></tr></thead>
             <tbody>
@@ -525,8 +529,8 @@ function ReportView({ onSubmit }) {
 
   return (
     <section className="ad-report" aria-labelledby="report-h">
-      <h1 id="report-h" className="ad-h1">Report an issue</h1>
-      <p className="ad-lead">A photo and a pin are enough. The ward office sees it once it is sent.</p>
+      <h1 id="report-h" className="ad-h1">File it. Pin it. Watch it get fixed.</h1>
+      <p className="ad-lead">One photo and a pin. The moment you send it, it lands on your ward office’s desk.</p>
       <form className="form ad-form" onSubmit={submit} noValidate>
         <div className="ad-photo-field">
           <label htmlFor="r-photo">Photo</label>
@@ -586,7 +590,7 @@ function ReportView({ onSubmit }) {
             <Err id="where" />
           </div>
         </div>
-        <div className="btn-row"><button className="btn btn--primary ad-press" type="submit" disabled={sending}>{sending ? 'Sending' : 'Send the report'}</button></div>
+        <div className="btn-row"><button className="btn btn--primary ad-press" type="submit" disabled={sending}>{sending ? 'Filing' : 'File the report'}</button></div>
         <p className="form__status" role="status">{sendErr || (Object.keys(errors).length ? `${Object.keys(errors).length} field${Object.keys(errors).length > 1 ? 's' : ''} to fix.` : '')}</p>
       </form>
     </section>
@@ -604,10 +608,10 @@ const Eye = ({ open }) => (
 function AuthBrand() {
   return (
     <aside className="ad-auth__brand ground-inverse">
-      <a className="ad-logo" href="../"><span className="ad-logo__mark" aria-hidden="true">A</span>AmarDesh</a>
+      <Logo />
       <div className="ad-auth__pitch">
-        <h1 className="ad-auth__h">Tell your ward office what is broken on your street</h1>
-        <p className="ad-auth__lead">A photo and a pin reach the office for your ward, one of Dhaka’s 129. You see when a crew takes it on and when it is fixed.</p>
+        <h1 className="ad-auth__h">Something broken on your street? Make it front-page news.</h1>
+        <p className="ad-auth__lead">One photo and a pin land on your ward office’s desk, one of Dhaka’s 129. Then the whole city watches until it’s fixed.</p>
       </div>
       <figure className="ad-auth__photo">
         <img src="../img/art/rickshaw-hood.jpg" alt="The hand-painted back of a Dhaka rickshaw" width="1100" height="1650" />
@@ -650,8 +654,8 @@ function SignIn() {
             <button type="button" className="ad-seg__opt" aria-pressed={mode === 'up'} onClick={() => switchTo('up')}>Create account</button>
           </div>
           <div className="ad-auth__head" key={mode}>
-            <h2 className="ad-auth__title">{mode === 'in' ? 'Welcome back' : 'Join AmarDesh'}</h2>
-            <p className="ad-auth__sub">{mode === 'in' ? 'Sign in to report issues and follow the ones near you.' : 'Anyone can report. New accounts start as citizens.'}</p>
+            <h2 className="ad-auth__title">{mode === 'in' ? 'Back on the beat' : 'Join the city’s watchdogs'}</h2>
+            <p className="ad-auth__sub">{mode === 'in' ? 'Sign in to file reports and track the cases near you.' : 'Free and open to every citizen of Dhaka.'}</p>
           </div>
           {mode === 'up' && (
             <div className="field ad-enter"><label htmlFor="s-name">Your name</label><input id="s-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></div>
@@ -667,7 +671,32 @@ function SignIn() {
           </div>
           <button className="btn btn--primary ad-auth__go" type="submit" disabled={busy}>{busy ? 'One moment' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
           <p className={`ad-auth__msg${msg?.bad ? ' ad-auth__msg--bad' : ''}`} role="status">{msg?.text}</p>
+          <p className="ad-auth__public"><a href="#map">Browse the public map</a>, no account needed.</p>
         </form>
+      </main>
+    </div>
+  )
+}
+
+// Signed out on #map: the public map, read-only, with a way in.
+function PublicMap({ focusId }) {
+  const [issues, setIssues] = useState(null)
+  const [err, setErr] = useState(null)
+  const load = () => loadPublic().then((d) => { setIssues(d); setErr(null) }, setErr)
+  useEffect(() => { load() }, [])
+  // a sleeping free server: retry every 8s while it wakes
+  useEffect(() => { if (!err?.retry) return; const t = setTimeout(load, 8000); return () => clearTimeout(t) }, [err])
+  return (
+    <div className="ad">
+      <header className="ad-bar ground-inverse">
+        <Logo />
+        <nav className="ad-tabs" aria-label="App"><a href="#map" className="ad-tab" aria-current="page">Public map</a></nav>
+        <a className="btn btn--primary btn--sm ad-press" href="#">Sign in to file a report</a>
+      </header>
+      <main className="ad-main" id="main">
+        {issues ? <MapView issues={issues} focusId={focusId} readOnly /> : (
+          <p className="ad-panel__empty" role="status">{err && !err.retry ? err.message : 'Unfolding the map. A sleeping server can take up to a minute to wake.'}</p>
+        )}
       </main>
     </div>
   )
@@ -681,10 +710,10 @@ function Wait({ err, retrying, onRetry }) {
   return (
     <div className="ad ad-wait">
       <div className="ad-wait__box" role="status" aria-live="polite">
-        <span className="ad-logo__mark ad-wait__mark" aria-hidden="true">A</span>
-        <h1 className="ad-wait__h">{waking ? (slow ? 'Waking the server' : 'Loading your issues') : 'AmarDesh could not load'}</h1>
+        <img className="ad-wait__mark" src="../img/logo.webp" alt="" width="360" height="215" />
+        <h1 className="ad-wait__h">{waking ? (slow ? 'Waking the newsroom' : 'Pulling the latest cases') : 'AmarDesh hit a snag'}</h1>
         <p className="ad-wait__p">{waking
-          ? (slow ? 'AmarDesh runs on a free server that sleeps when nobody uses it. Waking it takes up to a minute; this page carries on by itself.' : 'Fetching reports, wards and your account.')
+          ? (slow ? 'AmarDesh runs on a free server that sleeps when nobody uses it. Waking it takes up to a minute; this page carries on by itself.' : 'Fetching cases, wards and your account.')
           : err}</p>
         {waking ? <span className="ad-wait__bar" aria-hidden="true"><i /></span> : (
           <div className="btn-row">
