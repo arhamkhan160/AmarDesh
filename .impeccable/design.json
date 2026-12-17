@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T00:00:00Z",
+  "title": "Design System: AmarDesh",
+  "extensions": {
+    "colorMeta": {
+      "asphalt": {
+        "role": "neutral",
+        "displayName": "Warm Asphalt",
+        "canonical": "#2b2a27",
+        "tonalRamp": [
+          "#1f1e1b",
+          "#2b2a27",
+          "#34322e",
+          "#46433d",
+          "#6f6e68",
+          "#cbc6b8",
+          "#e0e3db",
+          "#f4f2ea"
+        ]
+      },
+      "asphalt-2": {
+        "role": "neutral",
+        "displayName": "Lighter Asphalt",
+        "canonical": "#34322e"
+      },
+      "asphalt-line": {
+        "role": "neutral",
+        "displayName": "Asphalt Seam",
+        "canonical": "#46433d"
+      },
+      "rice": {
+        "role": "neutral",
+        "displayName": "Rice Paint",
+        "canonical": "#f4f2ea"
+      },
+      "rice-dim": {
+        "role": "neutral",
+        "displayName": "Dry Rice",
+        "canonical": "#cbc6b8"
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Flag Green",
+        "canonical": "#0a7a55",
+        "tonalRamp": [
+          "oklch(22% 0.05 160)",
+          "oklch(32% 0.08 160)",
+          "#00603f",
+          "#0a7a55",
+          "oklch(60% 0.12 160)",
+          "oklch(72% 0.1 160)",
+          "oklch(84% 0.06 160)",
+          "oklch(94% 0.03 160)"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Flag Red",
+        "canonical": "#d42838",
+        "tonalRamp": [
+          "oklch(22% 0.07 22)",
+          "oklch(34% 0.12 22)",
+          "#b81d2c",
+          "#d42838",
+          "oklch(66% 0.17 22)",
+          "oklch(76% 0.12 22)",
+          "oklch(86% 0.07 22)",
+          "oklch(95% 0.03 22)"
+        ]
+      },
+      "yellow": {
+        "role": "primary",
+        "displayName": "Turmeric Yellow",
+        "canonical": "#f3b31b",
+        "tonalRamp": [
+          "oklch(25% 0.05 80)",
+          "oklch(37% 0.08 80)",
+          "#6e4d00",
+          "oklch(62% 0.14 80)",
+          "oklch(72% 0.16 80)",
+          "#f3b31b",
+          "oklch(88% 0.1 85)",
+          "oklch(95% 0.05 85)"
+        ]
+      },
+      "grey": {
+        "role": "neutral",
+        "displayName": "Road Grey",
+        "canonical": "#6f6e68"
+      },
+      "lime": {
+        "role": "neutral",
+        "displayName": "Limewash",
+        "canonical": "#eceee8"
+      },
+      "lime-2": {
+        "role": "neutral",
+        "displayName": "Limewash Shade",
+        "canonical": "#e0e3db"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f1e1b"
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#4c4a44"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Chalk Rule",
+        "canonical": "#c4c7be"
+      },
+      "green-ink": {
+        "role": "tertiary",
+        "displayName": "Deep Green",
+        "canonical": "#00603f"
+      },
+      "red-ink": {
+        "role": "tertiary",
+        "displayName": "Deep Red",
+        "canonical": "#b81d2c"
+      },
+      "yellow-ink": {
+        "role": "tertiary",
+        "displayName": "Deep Turmeric",
+        "canonical": "#6e4d00"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero only; Bangla condensed to 88% over a yellow English line."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings; English line in yellow."
+      },
+      "headline-app": {
+        "displayName": "Headline (app)",
+        "purpose": "App page headings; English line in green-ink."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step headings and case titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, measures 34-42rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, filters, metadata, tabular figures."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "The one ease-out curve; state changes at .15s."
+      },
+      {
+        "name": "press",
+        "value": "translate 0 2px, .15s",
+        "purpose": "Plate press."
+      },
+      {
+        "name": "paint-on",
+        "value": "stroke-dashoffset 1 to 0, animation-timeline: view(), entry 20% cover 70%",
+        "purpose": "Alpana route line draws on scroll."
+      },
+      {
+        "name": "bloom",
+        "value": "scale .55 to 1 + fade, .9s, rings staggered .05-.42s",
+        "purpose": "Shapla blooms on load."
+      },
+      {
+        "name": "tag-drop",
+        "value": "translate -14px to 0 + fade, .38s, 40ms stagger",
+        "purpose": "Map case tags drop in."
+      },
+      {
+        "name": "route-fade",
+        "value": "view transition cross-fade .18s",
+        "purpose": "App route changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "760px"
+      },
+      {
+        "name": "split",
+        "value": "860px"
+      },
+      {
+        "name": "board",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Go Plate",
+      "kind": "button",
+      "refersTo": "plate-go",
+      "description": "Primary bilingual action in yellow paint on asphalt.",
+      "html": "<div class=\"ds-road\"><a class=\"ds-plate-go\" href=\"#\"><span lang=\"bn\">সমস্যা জানান</span> Report a problem</a></div>",
+      "css": ".ds-road { background: #2b2a27; padding: 16px; } .ds-plate-go { display: inline-flex; align-items: center; gap: .6em; min-height: 44px; padding: 8px 18px; border: 3px solid currentColor; border-radius: 3px; font-family: var(--font); font-weight: 700; line-height: 1.15; text-decoration: none; cursor: pointer; transition: background-color .15s cubic-bezier(0.23,1,0.32,1), color .15s cubic-bezier(0.23,1,0.32,1), translate .15s cubic-bezier(0.23,1,0.32,1); background: #f3b31b; border-color: #f3b31b; color: #1f1e1b; } .ds-plate-go span[lang=bn] { font-stretch: 110%; padding-right: .6em; border-right: 2px solid currentColor; } .ds-plate-go:hover { background: #f4f2ea; border-color: #f4f2ea; } .ds-plate-go:active { translate: 0 2px; } .ds-plate-go:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Plate",
+      "kind": "button",
+      "refersTo": "plate-line",
+      "description": "Secondary action: outline in the text colour, fills on hover.",
+      "html": "<div class=\"ds-road2\"><a class=\"ds-plate-line\" href=\"#\"><span lang=\"bn\">মানচিত্র দেখুন</span> See the map</a></div>",
+      "css": ".ds-road2 { background: #2b2a27; padding: 16px; } .ds-plate-line { display: inline-flex; align-items: center; gap: .6em; min-height: 44px; padding: 8px 18px; border: 3px solid currentColor; border-radius: 3px; font-family: var(--font); font-weight: 700; line-height: 1.15; text-decoration: none; cursor: pointer; transition: background-color .15s cubic-bezier(0.23,1,0.32,1), color .15s cubic-bezier(0.23,1,0.32,1), translate .15s cubic-bezier(0.23,1,0.32,1); background: transparent; color: #f4f2ea; } .ds-plate-line span[lang=bn] { font-stretch: 110%; padding-right: .6em; border-right: 2px solid currentColor; } .ds-plate-line:hover { background: #f4f2ea; border-color: #f4f2ea; color: #1f1e1b; } .ds-plate-line:active { translate: 0 2px; } .ds-plate-line:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-waiting",
+      "description": "Status paint: red waiting, yellow being fixed, green fixed, grey turned down.",
+      "html": "<span class=\"ds-chip ds-chip--red\">Waiting</span> <span class=\"ds-chip ds-chip--yellow\">Being fixed</span> <span class=\"ds-chip ds-chip--green\">Fixed</span> <span class=\"ds-chip ds-chip--grey\">Turned down</span>",
+      "css": ".ds-chip { display: inline-flex; padding: 3px 10px; border-radius: 3px; font-size: .9rem; font-weight: 600; line-height: 1.3; white-space: nowrap; color: #fff; } .ds-chip--red { background: #d42838; } .ds-chip--yellow { background: #f3b31b; color: #1f1e1b; } .ds-chip--green { background: #0a7a55; } .ds-chip--grey { background: #6f6e68; }"
+    },
+    {
+      "name": "Case Mark",
+      "kind": "custom",
+      "refersTo": "case-mark",
+      "description": "Landing case: painted status dot and title, underlined in status paint.",
+      "html": "<div class=\"ds-strip\"><a class=\"ds-mark\" href=\"#\"><i></i><b>Fallen tree across the road</b><span>Rajshahi · Fixed</span></a></div>",
+      "css": ".ds-strip { background: #34322e; padding: 24px; } .ds-mark { --paint: #0a7a55; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; max-width: 280px; padding: 8px 10px 10px; color: #f4f2ea; text-decoration: none; border-bottom: 6px solid var(--paint); transition: translate .2s; } .ds-mark i { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; border: 5px solid #f4f2ea; background: var(--paint); } .ds-mark span { color: #cbc6b8; font-size: .92rem; } .ds-mark:hover { translate: 0 -3px; } .ds-mark:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Paper field with an ink border on limewash.",
+      "html": "<label class=\"ds-field\"><span>Title</span><input placeholder=\"Pothole outside the school gate\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; padding: 16px; background: #eceee8; font-weight: 600; color: #1f1e1b; } .ds-field input { min-height: 44px; padding: 8px 12px; border: 2px solid #1f1e1b; border-radius: 3px; background: #fff; color: #1f1e1b; font: inherit; font-weight: 400; } .ds-field input:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; } .ds-field input[aria-invalid=true] { border-color: #b81d2c; }"
+    },
+    {
+      "name": "Filter",
+      "kind": "chip",
+      "refersTo": "filter-on",
+      "description": "Outline toggle; pressed fills ink with a yellow count.",
+      "html": "<button class=\"ds-filter\" aria-pressed=\"true\">Waiting <em>4</em></button> <button class=\"ds-filter\" aria-pressed=\"false\">Fixed <em>5</em></button>",
+      "css": ".ds-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 2px solid #1f1e1b; border-radius: 3px; background: none; color: #1f1e1b; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; } .ds-filter em { font-style: normal; color: #4c4a44; } .ds-filter[aria-pressed=true] { background: #1f1e1b; color: #f4f2ea; } .ds-filter[aria-pressed=true] em { color: #f3b31b; } .ds-filter:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; }"
+    },
+    {
+      "name": "App Bar",
+      "kind": "nav",
+      "refersTo": "app-bar",
+      "description": "Asphalt bar with a painted yellow centre line; current tab barred in yellow.",
+      "html": "<nav class=\"ds-bar\"><a class=\"ds-tab\" aria-current=\"page\" href=\"#\">Issues</a><a class=\"ds-tab\" href=\"#\">Map</a><a class=\"ds-tab\" href=\"#\">Your reports</a></nav>",
+      "css": ".ds-bar { position: relative; display: flex; gap: 8px; padding: 10px 24px 16px; background: #2b2a27; } .ds-bar::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: 5px; height: 4px; background: repeating-linear-gradient(90deg, #f3b31b 0 36px, transparent 36px 64px); } .ds-tab { padding: 10px 12px; color: #f4f2ea; text-decoration: none; font-weight: 600; border-bottom: 4px solid transparent; } .ds-tab:hover { border-bottom-color: #cbc6b8; } .ds-tab[aria-current=page] { border-bottom-color: #f3b31b; } .ds-tab:focus-visible { outline: 3px solid #f3b31b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Track",
+      "kind": "custom",
+      "refersTo": "status-track",
+      "description": "Every step drawn; reached steps painted, unreached ones ghost outlines.",
+      "html": "<ol class=\"ds-steps\"><li class=\"is-done\">Waiting</li><li class=\"is-done\">Being fixed</li><li>Fixed</li></ol>",
+      "css": ".ds-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; list-style: none; margin: 0; padding: 12px; background: #eceee8; } .ds-steps li { padding: 8px 10px; border: 2px dashed #c4c7be; border-radius: 3px; color: #4c4a44; font-size: .9rem; font-weight: 600; } .ds-steps li.is-done { border-style: solid; border-color: transparent; background: #d42838; color: #fff; } .ds-steps li.is-done:nth-child(2) { background: #f3b31b; color: #1f1e1b; } .ds-steps li.is-done:nth-child(3) { background: #0a7a55; color: #fff; }"
+    },
+    {
+      "name": "Map Case Tag",
+      "kind": "custom",
+      "refersTo": "map-tag",
+      "description": "Photo tag framed in status paint with a painted pointer.",
+      "html": "<button class=\"ds-tag\" aria-label=\"Case\"><span></span></button> <button class=\"ds-tag ds-tag--green\" aria-label=\"Case\"><span></span></button>",
+      "css": ".ds-tag { --c: #d42838; position: relative; width: 58px; height: 58px; padding: 3px; margin-bottom: 10px; border: 0; border-radius: 3px; background: var(--c); cursor: pointer; transition: translate .15s; } .ds-tag::after { content: \"\"; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: var(--c); translate: -50% 0; rotate: 45deg; } .ds-tag span { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 2px; background: #f4f2ea; } .ds-tag--green { --c: #0a7a55; } .ds-tag:hover { translate: 0 -3px; } .ds-tag:focus-visible { outline: 3px solid #1f1e1b; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Alpana on the Asphalt",
+    "overview": "The street is the page, and a report is paint on the road: a mark the city cannot drive past. The landing page is warm asphalt from top to bottom, never pure black, painted in the alpana technique of Pohela Boishakh road art. That means thick rice-white line work and flat fills of flag green, flag red and turmeric yellow, laid out like road markings. The vocabulary is lane lines, a dashed centre line, a yellow cross-hatched box junction, a zebra crossing and a shapla (water lily) alpana. Nothing is decoration that a painter could not lay down with a brush on tarmac.\n\nThe working app moves onto a whitewashed limewash wall so it reads in daylight. It keeps asphalt only for its top bar (with a painted yellow centre line), brand panels, popups and toasts. On the wall, paint carries state, never ornament: red waiting, yellow being worked, green fixed, grey turned down. The four colours mean the same four things everywhere.\n\nKey headings and primary actions are bilingual, Bangla first, in one typeface. Controls are painted plates with hard edges: thick borders, a 3px corner, no shadows, no glass, no smooth gradients, no cards on cards. The AmarDesh logo keeps its own colours on a rice-white painted chip.",
+    "keyCharacteristics": [
+      "Asphalt ground across the whole landing page; limewash ground only inside the app.",
+      "Flat paint in four colours, each locked to one case status.",
+      "Thick rice-white line work (3-6px), roughened by one SVG displacement filter.",
+      "One variable typeface (Anek Bangla) for both scripts, Bangla stacked over English.",
+      "Hard-edged painted plates as the single control family, with 3px corners.",
+      "Depth by ground change, borders and paint; no shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Paint Is Status Rule",
+        "body": "Red means waiting or reopened, yellow means verified, assigned or in progress, green means resolved and grey means rejected. Never use them for any other meaning. The one exception is yellow as the go, focus and heading-accent colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Twin Rule",
+        "body": "On limewash, paint used as text or a thin mark switches to its ink twin. Full-strength paint appears there only as filled areas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Road Then Wall Rule",
+        "body": "The landing page stays on asphalt end to end. Limewash belongs to the app. Do not drop a pale band into the middle of the road.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Black Rule",
+        "body": "The darkest ground is asphalt (#2b2a27), never pure black.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bangla First Rule",
+        "body": "In a bilingual heading, Bangla stacks on top (line-height 1.3, width 112%) with English beneath at a gap of 0.15em. In a bilingual plate, Bangla comes first, separated from the English by a 2px rule in the text colour.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Anek Bangla is the only typeface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Painted Not Lifted Rule",
+        "body": "Nothing casts a shadow. To stand out, an element gets a heavier border, a paper ground or paint.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every status in its paint, everywhere it appears.",
+      "Do keep the landing page on asphalt from header to footer.",
+      "Do set key headings and primary actions in Bangla and English, Bangla first.",
+      "Do use the 3px corner and 2-6px solid borders on every control and container.",
+      "Do switch to the ink twins when paint is used as text on limewash.",
+      "Do draw road markings as repeating hard-stop stripes, and pass alpana line work through the `#paint` filter.",
+      "Do show the logo in its own colours on the rice-white chip.",
+      "Do give every animation a reduced-motion fallback that shows the finished drawing."
+    ],
+    "donts": [
+      "Don't add shadows, glass, blur or smooth colour gradients.",
+      "Don't use pure black.",
+      "Don't put a pale limewash band on the landing page.",
+      "Don't nest cards inside cards.",
+      "Don't add a second typeface or an icon font.",
+      "Don't invent figures, testimonials or counts."
+    ]
+  }
+}

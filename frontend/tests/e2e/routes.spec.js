@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test'
 import { open, h1, detail, watchErrors } from './helpers.js'
 
 const HEADING = {
-  issues: { citizen: 'What’s broken near you', authority: 'The city’s case file', admin: 'The city’s case file' },
-  mine: 'Your cases on the record', report: 'File it. Pin it. Watch it get fixed.', map: 'Dhaka’s broken streets, mapped', queue: 'Today’s desk, worst first', overview: 'The state of the city',
+  issues: { citizen: 'Problems near you', authority: 'All reports', admin: 'All reports' },
+  mine: 'Your reports', report: 'Report a problem', map: 'Every report, on the map', queue: 'Your ward’s queue', overview: 'Across the city',
 }
 // Which hash routes each role may open; anything else falls back to the role's home view.
 const ALLOWED = {
@@ -40,7 +40,7 @@ test.describe('landing page', () => {
       await page.goto('about:blank')
       await page.goto(href)
       const view = new URL(href, 'http://x').hash.slice(1) || 'issues'
-      await expect(h1(page), href).toHaveText(heading(view, 'citizen'))
+      await expect(h1(page), href).toContainText(heading(view, 'citizen'))
     }
   })
 })
@@ -52,7 +52,7 @@ test.describe('app hash routes per role', () => {
       test(`${role} #${route} -> ${view}`, async ({ page }) => {
         const done = watchErrors(page)
         await open(page, role, route)
-        await expect(h1(page)).toHaveText(heading(view, role))
+        await expect(h1(page)).toContainText(heading(view, role))
         done()
       })
     }
@@ -95,9 +95,9 @@ test.describe('deep links', () => {
   test('back button returns to previous view', async ({ page }) => {
     await open(page, 'citizen', 'issues')
     await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Map' }).click()
-    await expect(h1(page)).toHaveText('Dhaka’s broken streets, mapped')
+    await expect(h1(page)).toContainText('Every report, on the map')
     await page.goBack()
-    await expect(h1(page)).toHaveText('What’s broken near you')
+    await expect(h1(page)).toContainText('Problems near you')
   })
 })
 

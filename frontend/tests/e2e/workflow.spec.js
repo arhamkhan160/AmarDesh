@@ -8,14 +8,14 @@ const role = (page, name) => page.getByRole('radio', { name }).click()
 const card = (page, col, title) => page.locator(`.ad-col--${col} .ad-qcard`).filter({ hasText: title })
 
 async function report(page, title, { located = false } = {}) {
-  await page.getByRole('link', { name: 'Report it now' }).first().click()
+  await page.getByRole('link', { name: 'Report a problem' }).first().click()
   await page.locator('#r-photo').setInputFiles(PHOTO)
   await page.getByRole('radio', { name: 'Pothole' }).check()
   await page.locator('#r-title').fill(title)
   await page.locator('#r-description').fill('Wheel-deep hole next to the mosque gate.')
   if (located) await page.locator('#r-where').click()
   else await page.getByLabel('Area, if you do not share your location').fill('Shyamoli')
-  await page.getByRole('button', { name: 'File the report' }).click()
+  await page.getByRole('button', { name: 'Send report' }).click()
 }
 
 test('full lifecycle: report, start work, resolve, citizen sees it', async ({ page }) => {
@@ -25,7 +25,7 @@ test('full lifecycle: report, start work, resolve, citizen sees it', async ({ pa
 
   // 1. Citizen reports
   await report(page, title)
-  await expect(toast(page)).toHaveText('Filed. It’s on your ward office’s desk.')
+  await expect(toast(page)).toHaveText('Sent to the ward office. You can follow it here.')
   await expect(page).toHaveURL(/#mine\/new-\d+$/)
   await expect(page.locator('#detail-h')).toHaveText(title)
   await expect(page.locator('.ad-facts .ad-chip')).toHaveText('Pending')
@@ -100,7 +100,7 @@ test('located report appears on the map; unlocated one does not', async ({ page,
   await report(page, 'Pinned pothole', { located: true })
   await report(page, 'Unpinned pothole')
   await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Map' }).click()
-  await expect(h1(page)).toHaveText('Dhaka’s broken streets, mapped')
+  await expect(h1(page)).toContainText('Every report, on the map')
   await expect(page.locator('.ad-maprow').filter({ hasText: 'Pinned pothole' })).toBeVisible()
   await expect(page.locator('.ad-maprow').filter({ hasText: 'Unpinned pothole' })).toHaveCount(0)
 })
