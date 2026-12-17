@@ -5,7 +5,7 @@ import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsLis
 
 const Map3D = lazy(() => import('./Map3D.jsx'))
 
-const Logo = () => <a className="logo" href="../"><img src="../img/logo.webp" alt="AmarDesh home" width="720" height="427" /></a>
+const Logo = () => <a className="logo" href="../"><img src="../img/logo.png" alt="AmarDesh home" width="360" height="213" /></a>
 
 // Key headings and actions in Bangla and English together.
 const H1 = ({ id, bn, en }) => <h1 id={id} className="bi bi--app"><span className="bi__bn" lang="bn">{bn}</span><span className="bi__en">{en}</span></h1>
