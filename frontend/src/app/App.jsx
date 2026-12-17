@@ -325,7 +325,7 @@ function MapView({ issues, focusId, readOnly }) {
               </button>
             </li>
           ))}
-          {shown.length === 0 && <li className="ad-empty">Nothing broken here. Yet.</li>}
+          {shown.length === 0 && <li className="ad-empty">No cases here yet.</li>}
         </ul>
       </div>
       <Suspense fallback={<div className="ad-map3d ad-map3d--off"><p>Unfolding the map</p></div>}>
