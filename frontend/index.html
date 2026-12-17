@@ -88,10 +88,13 @@
   @media (max-width: 639px) { .dhaka__wall { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1fr; height: 440px; } .dhaka__a { grid-row: auto; grid-column: 1 / 3; } }
   .close__word[lang="bn"] { font-family: "Hind Siliguri", var(--font-display); font-weight: 600; line-height: 1.25; padding-block: .05em; font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 6.4); letter-spacing: 0; color: var(--p-inv-accent); }
   .footer__credit { font-size: 12px; color: var(--ink); }
-  #features .panel { --p-h: 336px; }
+  #features .panel { --p-h: 232px; }
+  #features .wrap > .grid { margin-top: var(--s-5); }
+  /* four cards outgrow one 900px screen: size to content instead of a forced screen */
+  #features { height: auto; min-height: 0; } #features > .wrap { height: auto; } #features .group { flex: none; }
   /* close-word: the name from line to line, hand-set */
   .close__word { font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 4.14); line-height: 1.05; margin-bottom: var(--s-6); white-space: nowrap; }
-  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 288px; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 216px; } }
   @media (max-width: 639px) { #features .panel { --p-h: 160px; } }
   /* the statement with its diagram (one screen) */
   /* hero split: the phone on the lit ground (sections-library.md: a .device 280x570, 8px bezel, radius 32) */
@@ -103,6 +106,7 @@
   @media (max-width: 1279px) { .hero--split .hero__media .ly-float { display: none; } }
   #map .mo-lt__sub { color: var(--ink); max-width: 56ch; margin-top: var(--s-5); }
   @media (max-width: 379px) { .nav__actions .btn--primary { display: none; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .nav__links .nav__item:nth-child(n+5) { display: none; } }
   #report .frame--split { --ratio: 100%; }
   @media (max-width: 1023px) { #report .frame--split { --ratio: 52%; } }
   @media (max-width: 639px) { #report .frame--split { --ratio: 64%; } #features .panel { --p-h: 168px; } #features-h .muted { display: none; } }
@@ -111,7 +115,7 @@
   .faq__chips .ui-chip.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .faq__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
   @media (max-width: 1023px) { .faq__visual { --p-h: 156px; } }
-  @media (max-width: 639px) { .faq__visual { --p-h: 440px; } #questions .wrap > .grid { height: 100%; align-content: space-between; } }
+  @media (max-width: 639px) { .faq__visual { --p-h: 236px; } }
   #map .mo-lt__type { font-size: clamp(56px, 7.6vw, 112px); max-width: none; }
   #map .map__dg { --p-h: clamp(200px, 16vw, 232px); margin-top: var(--s-7); border-radius: var(--r-lg); }
     @media (max-width: 639px) { #map .mo-lt__type { font-size: clamp(48px, 16vw, 96px); } #map .map__dg { --p-h: 300px; } }
@@ -275,7 +279,7 @@
     </div>
   </section>
 
-  <section class="section g2 ground-surface" id="features" aria-labelledby="features-h">
+  <section class="section ground-surface" id="features" aria-labelledby="features-h">
     <div class="wrap">
       <div class="group">
         <div class="section-head">
@@ -408,7 +412,7 @@
     </div>
   </section>
 
-  <section class="section" id="questions" style="--hm: 2" aria-labelledby="questions-h">
+  <section class="section" id="questions" aria-labelledby="questions-h">
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-4">
@@ -440,7 +444,7 @@
   </section>
 </main>
 
-<footer class="footer closing footer--statement g2m" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
