@@ -1,0 +1,89 @@
+/* AmarDesh: alpana on the asphalt. Shared by the landing page and the app. */
+@font-face { font-family: "Anek Bangla"; src: url(/fonts/anek-bengali.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
+@font-face { font-family: "Anek Bangla"; src: url(/fonts/anek-latin-ext.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F; }
+@font-face { font-family: "Anek Bangla"; src: url(/fonts/anek-latin.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  /* the road */
+  --asphalt: #2b2a27; --asphalt-2: #34322e; --asphalt-line: #46433d;
+  --rice: #f4f2ea; --rice-dim: #cbc6b8;
+  /* paint: flag green and red, turmeric yellow */
+  --green: #0a7a55; --red: #d42838; --yellow: #f3b31b; --grey: #6f6e68;
+  /* ink: text on yellow or rice paint only */
+  --ink: #1f1e1b;
+  /* paint bright enough to read as text on asphalt */
+  --green-lit: #4fc08d; --red-lit: #ff7b80;
+  --font: "Anek Bangla", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 56px; --s8: clamp(72px, 9vw, 128px);
+  --edge: clamp(20px, 4vw, 56px);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+body { margin: 0; font-family: var(--font); font-stretch: 100%; font-size: 1.0625rem; line-height: 1.55; }
+body.road { background: var(--asphalt); color: var(--rice); }
+body.road { scrollbar-color: var(--asphalt-line) var(--asphalt); caret-color: var(--yellow); }
+html:has(.ad) { scrollbar-color: var(--asphalt-line) var(--asphalt); }
+.ad { caret-color: var(--yellow); }
+img { max-width: 100%; }
+::selection { background: var(--yellow); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+a { color: inherit; text-underline-offset: 4px; }
+.muted { color: var(--rice-dim); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--yellow); color: var(--ink); font-weight: 700; }
+.skip:focus { top: 12px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Bilingual headings: Bangla on top, English under, one voice */
+.bi { display: grid; align-content: start; gap: .15em; font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+.bi__bn { font-stretch: 112%; line-height: 1.3; }
+.bi__en { font-weight: 600; }
+.bi--xl { font-size: clamp(2rem, 4vw, 3.4rem); }
+.bi--xl .bi__bn { color: var(--rice); }
+.bi--xl .bi__en { font-size: clamp(1.3rem, 2.2vw, 1.9rem); color: var(--yellow); letter-spacing: -0.01em; }
+.bi--l { font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+.bi--l .bi__en { font-size: clamp(1.1rem, 1.7vw, 1.45rem); color: var(--yellow); }
+.bi--s { font-size: 1.35rem; }
+.bi--s .bi__en { font-size: 1.05rem; color: var(--rice-dim); font-weight: 500; }
+
+/* Painted plates: the one control family */
+.acts { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.plate { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 44px; padding: 8px 18px; border: 3px solid currentColor;
+  font: inherit; font-weight: 700; line-height: 1.15; text-decoration: none; cursor: pointer; color: var(--rice); background: transparent; border-radius: 3px;
+  transition: background-color .15s var(--ease), color .15s var(--ease), translate .15s var(--ease); }
+.plate span[lang="bn"] { font-stretch: 110%; }
+.plate:active { translate: 0 2px; }
+.plate--go { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.plate--go span[lang="bn"] { padding-right: .6em; border-right: 2px solid currentColor; }
+.plate--go:hover { background: var(--rice); border-color: var(--rice); }
+.plate--line:hover { background: var(--rice); border-color: var(--rice); color: var(--ink); }
+.plate--line span[lang="bn"] { padding-right: .6em; border-right: 2px solid currentColor; }
+.plate--lg { min-height: 56px; padding: 10px 22px; font-size: 1.1rem; }
+.plate--paint { min-height: 0; padding: 6px 12px; border: 0; background: var(--asphalt); color: var(--rice); font-size: .95rem; cursor: inherit; }
+
+/* Status paint: red waiting, yellow being fixed, green fixed, grey turned down */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 3px; font-size: .9rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.chip--pending, .chip--reopened { background: var(--red); color: #fff; }
+.chip--in_progress, .chip--assigned, .chip--verified { background: var(--yellow); color: var(--ink); }
+.chip--resolved { background: var(--green); color: #fff; }
+.chip--rejected { background: var(--grey); color: #fff; }
+
+/* the logo keeps its own colours on a rice-white painted chip */
+.logo { display: inline-block; line-height: 0; background: var(--rice); padding: 4px 10px; border-radius: 3px; }
+.logo img { height: 40px; width: auto; }
+
+/* The signature: painted lines draw themselves as you scroll */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .draw { animation: paint-on linear both; animation-timeline: view(); animation-range: entry 20% cover 70%; }
+    @keyframes paint-on { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  .shapla .ring { transform-box: view-box; transform-origin: 0 0; animation: bloom .9s var(--ease) backwards; }
+  .shapla .ring--1 { animation-delay: .05s; } .shapla .ring--2 { animation-delay: .15s; } .shapla .ring--2b { animation-delay: .22s; } .shapla .ring--3 { animation-delay: .3s; } .shapla .ring--dots { animation-delay: .36s; } .shapla .ring--4 { animation-delay: .42s; }
+  @keyframes bloom { from { scale: .55; opacity: 0; } }
+}

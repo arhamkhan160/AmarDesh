@@ -24,7 +24,19 @@ export const STATUSES = {
 export const ROLES = { citizen: 'Citizen', authority: 'Ward office', admin: 'Admin' }
 
 // status colours shared by the CSS chips and the map tags
-export const STATUS_COLOUR = { pending: '#d42a3c', in_progress: '#e8a317', resolved: '#006a4e', rejected: '#8a948f' }
+export const STATUS_COLOUR = { pending: '#d42838', in_progress: '#f3b31b', resolved: '#0a7a55', rejected: '#6f6e68' }
+
+// Category glyphs for issues sent without a photo (static markup, no user data).
+export const P = {
+  road: '<path d="M8 21 11 3M16 21 13 3M12 7v2M12 13v2"/>',
+  bin: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+  tree: '<path d="M12 21v-6M12 3 6 13h12z"/>',
+  fire: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-1 3-3 4-3 6-1-1-2-2-2-4-2 2-3 5-3 8a6 6 0 0 0 6 6z"/>',
+  pin: '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+}
+export const GLYPH = { pothole: P.road, broken_road: P.road, garbage: P.bin, flood: P.drop, water_leak: P.drop, drainage_waterlogging: P.drop, broken_light: P.bulb, streetlight: P.bulb, fallen_tree: P.tree, fire: P.fire }
 
 const ago = (min) => new Date(Date.now() - min * 60000).toISOString()
 

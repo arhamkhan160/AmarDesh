@@ -65,3 +65,7 @@ staticfiles/
 *.tmp
 !.env.example
 postgres-data/
+
+# design tooling scratch (screenshots, browser profiles)
+frontend/.taste-skill/
+frontend/.impeccable/review/

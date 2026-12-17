@@ -1,481 +1,272 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="round" data-ground="sage" data-buttons="solid" data-motion>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AmarDesh: Dhaka’s broken streets, on the public record until they’re fixed</title>
-<meta name="description" content="Snap the pothole. Pin the spot. Watch your ward office fix it. AmarDesh puts every broken street in Dhaka on a public map.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="AmarDesh: Dhaka’s broken streets, on the public record until they’re fixed">
-<meta property="og:description" content="Snap it. Pin it. Make the city answer. Every broken street in Dhaka, on a public map.">
-<meta property="og:image" content="/share.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<title>AmarDesh: report broken streets in Dhaka</title>
+<meta name="description" content="Take a photo, drop a pin, and AmarDesh sends it to the ward office for that spot. Every case stays on a public map until it is fixed.">
 <link rel="icon" href="/img/logo-mark.png" type="image/png">
-<meta name="theme-color" content="#00422f">
-<!-- <link rel="canonical" href="https://[the client's domain]/"> : add once the domain is known -->
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Hind+Siliguri:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/system.css">
-<link rel="stylesheet" href="/assets/ui/cards.css">
-<link rel="stylesheet" href="/assets/motion/motion.css">
-<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="/assets/layout/layout.css">
-<link rel="stylesheet" href="/assets/icons/icon.css">
+<meta name="theme-color" content="#2b2a27">
+<meta property="og:title" content="AmarDesh: report broken streets in Dhaka">
+<meta property="og:description" content="A photo and a pin go to the ward office for that spot, and stay on a public map until fixed.">
+<meta property="og:image" content="/share.jpg">
+<link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/anek-bengali.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/road.css">
 <style>
-@font-face { font-family: "Familjen Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 94%; ascent-override: 109.6%; descent-override: 24.5%; line-gap-override: 0%; }
-:root {
-  --p-bg: #f5f2ea; --p-surface: #e9e4d6; --p-ink: #0d2b21; --p-muted: #4b5c53;
-  --p-accent: #d42a3c; --p-accent-ink: #ffffff; --p-action: #006a4e; --p-action-ink: #ffffff;
-  --p-inv-bg: #00422f; --p-inv-surface: #0b5640; --p-inv-ink: #f5f2ea; --p-inv-muted: #a9c2b6;
-  --p-inv-accent: #e0303f; --p-inv-accent-ink: #ffffff; --p-inv-action: #e0303f; --p-inv-action-ink: #ffffff;
-  --font-display: "Familjen Grotesk", "Familjen Fallback", system-ui, sans-serif;
-  --font-text: "Familjen Grotesk", "Familjen Fallback", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
-  --red: #d42a3c;
-}
-</style>
-<link rel="stylesheet" href="/assets/ui/base.css">
-<link rel="stylesheet" href="/assets/ui/window/fragment.css">
-<link rel="stylesheet" href="/assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="/assets/ui/stat/fragment.css">
-<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="/assets/ui/search/fragment.css">
-<link rel="stylesheet" href="/assets/diagrams/diagram.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="/assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="/assets/moments/moments.js">
-<link rel="modulepreload" href="/assets/moments/lib.js">
-<link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
-<style>
-  /* app-frame (sections-library.md, app-frame) */
-  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-  @media (max-width: 1023px) {
-    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .app > .app__pane--list { max-height: 252px; }
-    .app > .app__pane--list::after { display: none; }
-    .app .ui-win__side { display: none; }
-    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-  }
-  @media (max-width: 639px) {
-    .app.ui { grid-template-rows: minmax(0, 1fr); }
-    .app > .app__pane--list { display: none; }
-    .app > .app__pane + .app__pane { border-top: 0; }
-  }
-  /* photographs */
-  .hero__photo { position: absolute; inset: 0; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
-  .hero__photo img, .report__photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .hero__photo img { object-position: 50% 30%; }
-  .hero__media .ly-float { --bg: var(--p-bg); }
-  .dhaka__wall { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--s-3); height: min(64svh, 560px); }
-  .dhaka__wall img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-lg); }
-  .dhaka__a { grid-row: 1 / 3; }
-  @media (max-width: 1023px) { .dhaka__wall { margin-top: var(--s-7); height: 420px; } }
-  @media (max-width: 639px) { .dhaka__wall { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1fr; height: 440px; } .dhaka__a { grid-row: auto; grid-column: 1 / 3; } }
-  .close__word[lang="bn"] { font-family: "Hind Siliguri", var(--font-display); font-weight: 600; line-height: 1.25; padding-block: .05em; font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 6.4); letter-spacing: 0; color: var(--p-inv-accent); }
-  .footer__credit { font-size: 12px; color: var(--ink); }
-  #features .panel { --p-h: 232px; }
-  #features .wrap > .grid { margin-top: var(--s-5); }
-  /* four cards outgrow one 900px screen: size to content instead of a forced screen */
-  #features { height: auto; min-height: 0; } #features > .wrap { height: auto; } #features .group { flex: none; }
-  /* close-word: the name from line to line, hand-set */
-  .close__word { font-size: calc(min(100vw - 2 * var(--gut), 1280px) / 4.14); line-height: 1.05; margin-bottom: var(--s-6); white-space: nowrap; }
-  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 216px; } }
-  @media (max-width: 639px) { #features .panel { --p-h: 160px; } }
-  /* the statement with its diagram (one screen) */
-  /* hero split: the phone on the lit ground (sections-library.md: a .device 280x570, 8px bezel, radius 32) */
-  .hero--split .hero__media { position: relative; display: grid; place-items: start center; padding: var(--s-5) 0 0; background: var(--ground-bg); border-radius: var(--r-lg); overflow: hidden; }
-  .device.ui { width: 280px; height: 570px; border: 8px solid #0b3b2c; border-radius: 32px; overflow: hidden; box-shadow: none; background: var(--bg); display: flex; flex-direction: column; }
-  .device .ui-chat__body { flex: 1; }
-  .hero__media > .loop-pause { --ink: var(--ground-ink); }
-  @media (max-width: 1023px) { .hero--split .hero__media { place-items: start center; padding: var(--s-5) 0 0; } }
-  @media (max-width: 1279px) { .hero--split .hero__media .ly-float { display: none; } }
-  #map .mo-lt__sub { color: var(--ink); max-width: 56ch; margin-top: var(--s-5); }
-  @media (max-width: 379px) { .nav__actions .btn--primary { display: none; } }
-  @media (min-width: 1024px) and (max-width: 1279px) { .nav__links .nav__item:nth-child(n+5) { display: none; } }
-  #report .frame--split { --ratio: 100%; }
-  @media (max-width: 1023px) { #report .frame--split { --ratio: 52%; } }
-  @media (max-width: 639px) { #report .frame--split { --ratio: 64%; } #features .panel { --p-h: 168px; } #features-h .muted { display: none; } }
-  @media (min-width: 640px) and (max-width: 1023px) { #features .grid > .card { grid-column: 1 / -1; } #features .panel { --p-h: 196px; } }
-  .faq__visual { --p-h: 420px; margin-top: var(--s-6); border-radius: var(--r-lg); }
-  .faq__chips .ui-chip.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .faq__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
-  @media (max-width: 1023px) { .faq__visual { --p-h: 156px; } }
-  @media (max-width: 639px) { .faq__visual { --p-h: 236px; } }
-  #map .mo-lt__type { font-size: clamp(56px, 7.6vw, 112px); max-width: none; }
-  #map .map__dg { --p-h: clamp(200px, 16vw, 232px); margin-top: var(--s-7); border-radius: var(--r-lg); }
-    @media (max-width: 639px) { #map .mo-lt__type { font-size: clamp(48px, 16vw, 96px); } #map .map__dg { --p-h: 300px; } }
-  /* the AmarDesh logo; on a dark ground it sits on a cream chip so the green "Amar" stays legible */
-  .nav__logo img.brand { height: 44px; width: auto; }
-  .nav__logo--chip { padding: 6px 12px; border-radius: 14px; background: var(--p-bg); }
-  @media (max-width: 639px) { .nav__logo img.brand { height: 38px; } }
+/* Landing only. Tokens, type and plates live in src/road.css, shared with the app. */
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--edge); background: var(--asphalt); border-bottom: 2px solid var(--asphalt-line); }
+.top nav { display: flex; gap: var(--s5); margin-left: auto; }
+.top nav a { color: var(--rice); text-decoration: none; font-weight: 500; }
+.top nav a:hover { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.top .menu { display: none; margin-left: auto; position: relative; }
+.top .menu summary { list-style: none; cursor: pointer; }
+.top .menu summary::-webkit-details-marker { display: none; }
+.top .menu div { position: absolute; right: 0; top: calc(100% + 10px); display: grid; min-width: 220px; background: var(--asphalt); border: 2px solid var(--rice); }
+.top .menu div a { padding: 14px 18px; color: var(--rice); text-decoration: none; border-bottom: 1px solid var(--asphalt-line); }
+@media (max-width: 860px) { .top nav { display: none; } .top .menu { display: block; } .top > .plate--go { display: none; } }
 
-  /* Scroll choreography (CSS scroll-driven animations; browsers without them show the page at rest).
-     Every effect is tied to scroll position, so it rewinds when you scroll back. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      /* reading progress in flag red */
-      body::before { content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 100; background: var(--red);
-        transform-origin: 0 50%; animation: sc-grow linear both; animation-timeline: scroll(root); }
-      /* hero: the photo sinks back and the rickshaw art drifts as the page leaves it */
-      .hero__photo { animation: sc-hero-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-      .hero__photo > img { animation: sc-drift linear both; animation-timeline: view(); animation-range: cover; }
-      /* section headings rise out of a mask line by line */
-      main > section:not(.hero, #map) h2 { animation: sc-rise linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
-      /* photographs open from a smaller rounded window to full frame */
-      .report__photo > img, .dhaka__wall img { animation: sc-open linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-      .dhaka__b { animation-range: entry 10% cover 48%; }
-      .dhaka__c { animation-range: entry 20% cover 56%; }
-      /* the closing word slides in from the right, big type on the move */
-      .close__word[lang="bn"] { animation: sc-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
-    }
-  }
-  .close--word, .dhaka__wall { overflow-x: clip; }
-  @keyframes sc-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  @keyframes sc-hero-out { to { transform: translateY(8%) scale(.9); opacity: .35; } }
-  @keyframes sc-drift { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1.12) translateY(3%); } }
-  @keyframes sc-rise { from { clip-path: inset(0 0 100% 0); transform: translateY(.6em); } to { clip-path: inset(0 0 -10% 0); transform: none; } }
-  @keyframes sc-open { from { clip-path: inset(14% 10% round 32px); transform: scale(1.18); } to { clip-path: inset(0 round var(--r-lg)); transform: none; } }
-  @keyframes sc-slide { from { transform: translateX(28%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Hero: the road, painted */
+.hero { position: relative; overflow: clip; min-height: min(92svh, 880px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: var(--s7) var(--edge) calc(var(--s6) + 110px); }
+.hero__copy { position: relative; z-index: 2; max-width: 1240px; }
+.hero h1.bi--xl { font-size: clamp(2rem, 5.2vw, 4.9rem); margin: 0 0 var(--s4); max-width: 22ch; }
+.hero h1 .bi__bn { font-stretch: 88%; line-height: 1.18; }
+.hero h1 .bi__en { font-size: clamp(1.3rem, 2.3vw, 2.1rem); max-width: 34ch; }
+.hero p { max-width: 36rem; color: var(--rice-dim); font-size: clamp(1.05rem, 1.4vw, 1.2rem); }
+/* the actions sit in a painted box junction: yellow outline, yellow cross-hatch */
+.junction { display: inline-flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); padding: 20px; border: 6px solid var(--yellow);
+  background: repeating-linear-gradient(45deg, transparent 0 22px, rgb(243 179 27 / .55) 22px 26px), repeating-linear-gradient(-45deg, transparent 0 22px, rgb(243 179 27 / .55) 22px 26px); }
+.junction .plate--line { background: var(--asphalt); }
+.shapla { position: absolute; z-index: 1; right: -260px; top: -200px; width: min(80vh, 720px); pointer-events: none; opacity: .95; }
+.lane { position: absolute; left: 0; right: 0; bottom: 28px; height: 96px; z-index: 1; }
+@media (max-width: 860px) {
+  .hero { align-content: start; padding-top: var(--s6); padding-bottom: 150px; min-height: 0; }
+  .shapla { width: 300px; right: -150px; top: -130px; opacity: .35; }
+  .junction { display: flex; padding: 14px; }
+  .junction .plate { flex: 1 1 100%; white-space: nowrap; }
+  .junction .plate--lg { font-size: 1rem; padding: 10px 14px; }
+}
+
+/* How a report travels: one painted line, four stops */
+.how { background: var(--asphalt-2); padding: var(--s8) var(--edge); }
+.how__inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7); }
+.how__head { position: sticky; top: 120px; align-self: start; }
+.faq h2, .how h2 { align-self: start; }
+.route-wrap { position: relative; }
+.route { list-style: none; margin: 0; padding: 0 0 0 76px; display: grid; gap: var(--s7); }
+.route__line { position: absolute; left: 0; top: 0; width: 56px; height: 100%; overflow: visible; pointer-events: none; }
+.route > li { position: relative; }
+.route > li::before { content: ""; position: absolute; left: -64px; top: 6px; width: 32px; height: 32px; border-radius: 50%; background: var(--stop, var(--rice)); border: 5px solid var(--rice); }
+.route > li:nth-child(1) { --stop: var(--red); } .route > li:nth-child(2) { --stop: var(--yellow); } .route > li:nth-child(3) { --stop: var(--green); } .route > li:nth-child(4) { --stop: var(--rice); }
+.route h3 { margin: 0 0 var(--s2); }
+.route p { margin: 0; max-width: 34rem; color: var(--rice-dim); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); padding: 0; list-style: none; }
+@media (max-width: 860px) { .how__inner { grid-template-columns: 1fr; gap: var(--s6); } .how__head { position: static; } }
+
+/* Real cases, painted on a road strip */
+.cases { padding: var(--s8) 0; }
+.cases__head { padding: 0 var(--edge); max-width: calc(1120px + 2 * var(--edge)); margin: 0 auto; }
+.strip { position: relative; margin-top: var(--s6); padding: 34px var(--edge); border-block: 5px solid var(--rice); background: var(--asphalt-2); overflow-x: auto; scrollbar-color: var(--asphalt-line) transparent; }
+.strip::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 5px; translate: 0 -50%; background: repeating-linear-gradient(90deg, var(--rice) 0 48px, transparent 48px 84px); opacity: .5; }
+.strip ol { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: var(--s6); list-style: none; margin: 0 auto; padding: 0; max-width: 1600px; }
+.mark { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-content: start; padding: 8px 10px 10px; background: var(--asphalt-2); color: inherit; text-decoration: none; border-bottom: 6px solid var(--paint); transition: translate .2s var(--ease); }
+.mark i { grid-row: span 2; }
+.mark:hover { translate: 0 -3px; }
+.mark i { width: 40px; height: 40px; border-radius: 50%; border: 5px solid var(--rice); background: var(--paint); filter: url(#paint); }
+.mark b { font-size: 1.05rem; line-height: 1.25; }
+.mark span { color: var(--rice-dim); font-size: .92rem; }
+.mark--pending { --paint: var(--red); } .mark--resolved { --paint: var(--green); }
+
+/* Questions, painted on the road like the rest of the street */
+.faq { background: var(--asphalt-2); padding: var(--s8) var(--edge); border-top: 2px solid var(--asphalt-line); }
+.faq__inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7); }
+.faq details { border-top: 2px solid var(--asphalt-line); }
+.faq details:last-child { border-bottom: 2px solid var(--asphalt-line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s4) 0; font-weight: 600; font-size: 1.15rem; color: var(--rice); }
+.faq summary:hover { color: var(--yellow); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 22px; height: 22px; background: var(--yellow); transition: rotate .25s var(--ease);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { margin: 0 0 var(--s5); max-width: 38rem; color: var(--rice-dim); }
+@media (max-width: 860px) { .faq__inner { grid-template-columns: 1fr; gap: var(--s5); } }
+
+/* The close: a zebra crossing */
+.close { position: relative; overflow: clip; padding: var(--s8) var(--edge) calc(var(--s8) + 40px); text-align: center; }
+.close__zebra { position: absolute; inset: auto 0 0 0; height: 40px; background: repeating-linear-gradient(90deg, var(--rice) 0 44px, transparent 44px 88px); filter: url(#paint); opacity: .9; }
+.close h2 { max-width: 22ch; margin: 0 auto var(--s6); }
+.close .acts { justify-content: center; }
+
+footer { background: var(--asphalt-2); padding: var(--s7) var(--edge) var(--s6); color: var(--rice-dim); font-size: .95rem; }
+.foot { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--s6) var(--s8); align-items: start; }
+.foot nav { display: grid; grid-template-columns: repeat(2, auto); gap: var(--s3) var(--s7); margin-left: auto; }
+.foot nav a { color: var(--rice); }
+.foot small { flex-basis: 100%; color: var(--rice-dim); font-size: .85rem; }
 </style>
 </head>
-<body>
-<!-- type: software (civic issue reporting app; page type software, site-kind software)
-     deal: hero split (a phone: the reporter's thread with the ward office), nav nav-centre, close close-word,
-     footer footer-statement, rhythm surface-pairs, buttons solid, mark initial, palette white-mint-tiles,
-     type familjen, radius round, ground sky; photographs in place of the effect (#report pothole, hero rickshaw art, #dhaka wall)
-     moments: liquid-type in #map (the statement: duplicates join into one issue) -->
-<header class="nav nav--centre">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><img class="brand" src="/img/logo.webp" alt="AmarDesh" width="360" height="215"></a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="app/#map">Public map</a></div>
-      <div class="nav__item"><a class="nav__link" href="#issues">Live feed</a></div>
-      <div class="nav__item"><a class="nav__link" href="#features">How it works</a></div>
-      <div class="nav__item"><a class="nav__link" href="#report">File a report</a></div>
-      <div class="nav__item"><a class="nav__link" href="#dhaka">Dhaka</a></div>
-      <div class="nav__item"><a class="nav__link" href="#questions">FAQ</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="nav__link" href="app/">Sign in</a>
-      <a class="btn btn--primary" href="app/#report">Report it now</a>
+<body class="road">
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="paint"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <symbol id="petal" viewBox="-30 -105 60 110"><path d="M0 0C20-28 22-70 0-100C-22-70-20-28 0 0Z"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="logo" href="./"><img src="/img/logo.webp" alt="AmarDesh home" width="720" height="427"></a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#questions">Questions</a>
+    <a href="app/#map">Map</a>
+    <a href="app/">Sign in</a>
+  </nav>
+  <a class="plate plate--go" href="app/#report"><span lang="bn">সমস্যা জানান</span> Report a problem</a>
+  <details class="menu">
+    <summary class="plate plate--line">Menu</summary>
+    <div>
+      <a href="app/#report">Report a problem</a>
+      <a href="app/#map">Map</a>
+      <a href="#how">How it works</a>
+      <a href="#questions">Questions</a>
+      <a href="app/">Sign in</a>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
-  </div>
+  </details>
 </header>
 
-<main id="top">
-  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="hero__text span-5">
-        <h1 id="hero-h">Your street is broken. Make the city answer.</h1>
-        <p class="hero__lead">One photo. One pin. AmarDesh drops it on the desk of the right ward office, one of 129, and puts it on a public map for all of Dhaka to watch until it’s fixed.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="app/#report">Report it now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="app/#map">See the public map</a></div>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero__copy">
+      <h1 id="hero-h" class="bi bi--xl">
+        <span class="bi__bn" lang="bn">রাস্তায় কিছু ভেঙেছে? শহরকে জায়গাটা দেখিয়ে দিন।</span>
+        <span class="bi__en">Something broken on your street? Show the city exactly where.</span>
+      </h1>
+      <p>Take a photo and drop a pin. AmarDesh sends it to the ward office responsible for that spot, and keeps it on a public map until it is fixed.</p>
+      <div class="junction">
+        <a class="plate plate--go plate--lg" href="app/#report"><span lang="bn">সমস্যা জানান</span> Report a problem</a>
+        <a class="plate plate--line plate--lg" href="app/#map"><span lang="bn">মানচিত্র দেখুন</span> See the map</a>
       </div>
-      <div class="hero__media span-6 start-7">
-        <div class="hero__photo"><img src="/img/art/rickshaw-hood.jpg" alt="The hand-painted back of a rickshaw on a Dhaka street" width="1100" height="1650" fetchpriority="high">
-          <div class="ly-float">
-          <div class="ly-float__row"><span class="ly-live">Ward 4 office</span><span>2 min ago</span></div>
-          <div class="ly-float__title">Crew sent to the Mirpur 10 pothole</div>
-        </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="section" id="issues" aria-labelledby="issues-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="span-5"><h2 id="issues-h">Every complaint. Every photo. One public ledger.</h2></div>
-        <div class="span-6 start-7 stack-4">
-          <p>New reports land on the ward office’s desk the moment they’re filed. The office takes ownership, answers the citizen who sent it and updates the status, in public.</p>
-          <p><a class="link" href="app/">Read the live feed</a></p>
-        </div>
-      </div>
-        <div class="ui app fill" role="img" aria-label="The AmarDesh issue list beside an open rubbish report and the ward office's reply" data-ui-pause-host>
-          <div class="app__pane app__pane--list">
-            <div class="ui ui-panel ui-win" data-ui="window" data-open="Pending" data-work="In progress" data-done="Resolved">
-              <div class="ui-win__bar">
-                
-                <span class="ui-win__crumb">Ward 4 <i>/</i> <b>All issues</b></span>
-                <span class="ui-spacer"></span>
-                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
-              </div>
-              <div class="ui-win__body">
-                <nav class="ui-win__side" aria-hidden="true">
-                  <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Pending<em>38</em></span>
-                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>In progress<em>12</em></span>
-                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Resolved</span>
-                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Rejected</span>
-                  <span class="ui-win__label">Views</span>
-                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Roads</span>
-                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Waste</span>
-                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Water</span>
-                </nav>
-                <div class="ui-win__main">
-                  <div class="ui-win__cols" aria-hidden="true"><span>Area</span><span>Issue</span><span>Status</span><span>Age</span></div>
-                  <ul class="ui-win__rows">
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PH</span><span class="ui-win__who">Mirpur 10</span><span class="ui-win__sub">Pothole by the bus stop · 3 reports</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">4m</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GB</span><span class="ui-win__who">Dhanmondi</span><span class="ui-win__sub">Rubbish pile on the corner</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">9m</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">LT</span><span class="ui-win__who">Farmgate</span><span class="ui-win__sub">Streetlight out three nights</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">14m</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">WL</span><span class="ui-win__who">Uttara</span><span class="ui-win__sub">Water leak under the footpath</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">31m</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TR</span><span class="ui-win__who">Mohammadpur</span><span class="ui-win__sub">Fallen tree across one lane</span><span class="ui-win__st" data-st>In progress</span><span class="ui-win__age">1h</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">FL</span><span class="ui-win__who">Badda</span><span class="ui-win__sub">Flooded lane after rain</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">2h</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">RD</span><span class="ui-win__who">Gulshan</span><span class="ui-win__sub">Broken road edge by a school</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">3h</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GB</span><span class="ui-win__who">Banani</span><span class="ui-win__sub">Bins not emptied for a week</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">4h</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DR</span><span class="ui-win__who">Tejgaon</span><span class="ui-win__sub">Open drain cover on the footpath</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">5h</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">PH</span><span class="ui-win__who">Rampura</span><span class="ui-win__sub">Potholes along the main road</span><span class="ui-win__st is-done" data-st>Resolved</span><span class="ui-win__age">6h</span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="app__pane app__pane--open" data-ui-loop>
-            <div class="ui ui-panel ui-chat" data-ui="chat">
-              <div class="ui-head"><div class="ui-title">Rubbish pile · Dhanmondi</div><span class="ui-chat__online">In progress</span><span class="ui-spacer"></span></div>
-              <div class="ui-chat__body">
-                <div class="ui-chat__day">Today, 9:12</div>
-                <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">Rubbish pile on the corner by the school gate. It has not been collected since Sunday.</span></div>
-                <div class="ui-msg ui-msg--bot" data-chat-a>
-                  
-                  <span class="ui-msg__col">
-                    
-                    <span class="ui-chat__answer">Thank you. A waste crew is on the way and will clear it <b>this afternoon</b>.</span>
-                    <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8.5" rx="1.5"/><circle cx="8" cy="8.2" r="2.2"/></svg>1 photo</span><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg>Severity: medium</span></span>
-                  </span>
-                </div>
-                <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Thank you. I will check it after school.</span></div>
-                <div class="ui-chat__day">Status changed to In progress</div>
-              </div>
-              <div class="ui-chat__input"><span class="ui-chat__ph">Write to the reporter</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-            </div>
-          </div>
-        </div>
     </div>
+
+    <svg class="shapla" viewBox="-420 -420 840 840" aria-hidden="true" filter="url(#paint)">
+      <g class="ring ring--4" fill="var(--green)" stroke="var(--rice)" stroke-width="10" stroke-linejoin="round"><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(0)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(22.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(45)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(67.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(90)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(112.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(135)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(157.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(180)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(202.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(225)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(247.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(270)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(292.5)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(315)"/><use href="#petal" x="-48" y="-400" width="96" height="160" transform="rotate(337.5)"/></g>
+      <circle class="ring ring--dots" r="262" fill="none" stroke="var(--rice)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 31"/>
+      <g class="ring ring--3" fill="none" stroke="var(--rice)" stroke-width="10" stroke-linejoin="round"><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(11.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(33.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(56.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(78.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(101.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(123.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(146.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(168.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(191.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(213.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(236.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(258.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(281.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(303.75)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(326.25)"/><use href="#petal" x="-29" y="-238" width="58" height="96" transform="rotate(348.75)"/></g>
+      <g class="ring ring--2b" fill="var(--yellow)" stroke="var(--rice)" stroke-width="10" stroke-linejoin="round"><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(22.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(67.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(112.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(157.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(202.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(247.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(292.5)"/><use href="#petal" x="-75" y="-232" width="150" height="215" transform="rotate(337.5)"/></g>
+      <g class="ring ring--2" fill="var(--red)" stroke="var(--rice)" stroke-width="10" stroke-linejoin="round"><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(0)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(45)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(90)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(135)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(180)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(225)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(270)"/><use href="#petal" x="-66" y="-228" width="132" height="200" transform="rotate(315)"/></g>
+      <g class="ring ring--1"><circle r="62" fill="var(--yellow)" stroke="var(--rice)" stroke-width="10"/><circle r="30" fill="var(--red)" stroke="var(--rice)" stroke-width="8"/></g>
+    </svg>
+
+    <svg class="lane" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true" filter="url(#paint)">
+      <path d="M0 8H1440M0 88H1440" stroke="var(--rice)" stroke-width="5" fill="none"/>
+      <path d="M0 48C60 18 120 18 180 48S300 78 360 48 480 18 540 48 660 78 720 48 840 18 900 48 1020 78 1080 48 1200 18 1260 48 1380 78 1440 48" stroke="var(--yellow)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <g fill="var(--rice)"><circle cx="90" cy="30" r="6"/><circle cx="270" cy="66" r="6"/><circle cx="450" cy="30" r="6"/><circle cx="630" cy="66" r="6"/><circle cx="810" cy="30" r="6"/><circle cx="990" cy="66" r="6"/><circle cx="1170" cy="30" r="6"/><circle cx="1350" cy="66" r="6"/></g>
+      <g fill="var(--red)"><circle cx="180" cy="48" r="9"/><circle cx="540" cy="48" r="9"/><circle cx="900" cy="48" r="9"/><circle cx="1260" cy="48" r="9"/></g>
+      <g fill="var(--green)"><circle cx="360" cy="48" r="9"/><circle cx="720" cy="48" r="9"/><circle cx="1080" cy="48" r="9"/></g>
+    </svg>
   </section>
 
-  <section class="section" id="map" data-moment="liquid-type" aria-labelledby="map-h">
-    <div class="wrap">
-      <h2 class="mo-lt__type" id="map-h">Ten reports. One case.</h2>
-      <p class="mo-lt__sub">When the whole lane photographs the same crater, AmarDesh folds every report into one case. The office fixes it once, and everyone who spoke up hears back.</p>
-      <div class="panel map__dg"><div class="dg" data-diagram><script type="application/json">{"layout":"fanin","alt":"Three reports of one flooded lane join into one issue, which goes to the Ward 4 office.","sources":[{"label":"Report","icon":"ui:camera","sub":"7:40"},{"label":"Report","icon":"ui:camera","sub":"8:05"},{"label":"Report","icon":"ui:camera","sub":"8:12"}],"target":{"label":"Issue 2041","icon":"ui:map-pin"},"then":{"label":"Ward 4 office","icon":"ui:building","meta":"assigned"}}</script></div></div>
-    </div>
-  </section>
-
-  <section class="section ground-surface" id="features" aria-labelledby="features-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="features-h">From your phone to the repair crew. <span class="muted">Every step on the record.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row span-6 m-nolift">
-            <h3>Finds what’s broken on your street</h3>
-            <p>Search any area or problem and join a case already open.</p>
-            <div class="panel panel--flush">
-              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:24px">
-                <div class="ui ui-panel ui-search" data-ui="search">
-                  <div class="ui-search__field">
-                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-                    <span class="ui-search__q"><span data-search-q>pothole mirpur</span><i class="ui-search__caret"></i></span>
-                  </div>
-                  <div class="ui-search__group">Open issues</div>
-                  <ul class="ui-search__list" data-search-list>
-                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><span class="ui-search__t">Bus stop <b>pothole</b></span><span class="ui-search__m"><b>Mirpur</b> 10</span></li>
-                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><span class="ui-search__t">Stadium road <b>pothole</b>s</span><span class="ui-search__m"><b>Mirpur</b> 2</span></li>
-                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-search__t">Road edge repaired</span><span class="ui-search__m"><b>Mirpur</b> 1</span></li>
-                  </ul>
-                </div>
-              </div></div>
-            </div>
-          </article>
-          <article class="card card--row span-6 m-nolift">
-            <h3>Ranks the worst first</h3>
-            <p>Every case gets a severity score, so crews hit the dangerous holes before the cosmetic ones.</p>
-            <div class="panel panel--flush">
-              <div class="stage stage--fade-b"><div class="at-corner" style="--ax:32px;--ay:40px">
-                <div class="ui ui-panel ui-stat" data-ui="stat" data-from="18" data-to="23">
-                  <div class="ui-stat__head">
-                    <div class="ui-stat__top"><span class="ui-stat__label">High-severity issues, Ward 4</span><span class="ui-stat__range">Last 14 days</span></div>
-                    <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>23</span><span class="ui-stat__sub">9 on main roads</span></div>
-                  </div>
-                  <div class="ui-stat__chart">
-                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
-                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
-                      <g class="ui-stat__bars"><rect rx="3" x="0.00" y="70" width="21.14" height="50"/><rect rx="3" x="29.14" y="62" width="21.14" height="58"/><rect rx="3" x="58.29" y="74" width="21.14" height="46"/><rect rx="3" x="87.43" y="55" width="21.14" height="65"/><rect rx="3" x="116.57" y="60" width="21.14" height="60"/><rect rx="3" x="145.71" y="44" width="21.14" height="76"/><rect rx="3" x="174.86" y="52" width="21.14" height="68"/><rect rx="3" x="204.00" y="40" width="21.14" height="80"/><rect rx="3" x="233.14" y="48" width="21.14" height="72"/><rect rx="3" x="262.29" y="36" width="21.14" height="84"/><rect rx="3" x="291.43" y="42" width="21.14" height="78"/><rect rx="3" x="320.57" y="30" width="21.14" height="90"/><rect rx="3" x="349.71" y="34" width="21.14" height="86"/><rect rx="3" x="378.86" y="24" width="21.14" height="96"/></g>
-                    </svg>
-                    <div class="ui-stat__axis" aria-hidden="true"><span>Nov 30</span><span>Dec 7</span><span>Today</span></div>
-                  </div>
-                </div>
-              </div></div>
-            </div>
-          </article>
-        </div>
+  <section class="how" id="how" aria-labelledby="how-h">
+    <div class="how__inner">
+      <div class="how__head">
+        <h2 id="how-h" class="bi bi--l">
+          <span class="bi__bn" lang="bn">অভিযোগ কোথায় যায়</span>
+          <span class="bi__en">Where your report goes</span>
+        </h2>
+        <p class="muted">From your phone to the people who fix the street, and back to you.</p>
       </div>
-      <div class="grid">
-        <article class="card card--row span-6 m-nolift">
-          <h3>Reports back at every step</h3>
-          <p>Pending, in progress, resolved or rejected: the office has to tell you every move.</p>
-          <div class="panel panel--flush">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-              <div class="ui ui-notify" data-ui="notify">
-                <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Pothole: In progress<time>now</time></span><span class="ui-note__body">Mirpur 10, crew on Thursday</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Flooded lane: Resolved<time>2h</time></span><span class="ui-note__body">Drain cleared by the ward office</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Joined issue 2041<time>5h</time></span><span class="ui-note__body">2 others reported this spot</span></span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row span-6 m-nolift">
-          <h3>Keeps watch on your places</h3>
-          <p>Save home, work or a temporary address and hear the moment something breaks nearby.</p>
-          <div class="panel panel--flush">
-            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
-              <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                <div class="ui-head"><div class="ui-title">Alerts for my saved places</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>3 of 4 on</div></div>
-                <ul class="ui-toggles__list">
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Home</span><span class="ui-tg__sub">Mirpur 10</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near home" tabindex="-1"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Office</span><span class="ui-tg__sub">Motijheel</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near the office" tabindex="-1"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Temporary</span><span class="ui-tg__sub">Uttara</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Alerts near the temporary address" tabindex="-1"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Shelter</span><span class="ui-tg__sub">Kamrangirchar</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Alerts near the shelter" tabindex="-1"><i></i></button></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
+      <div class="route-wrap">
+        <ol class="route">
+          <li>
+            <h3 class="bi bi--s"><span class="bi__bn" lang="bn">ছবি তুলুন</span><span class="bi__en">You take a photo</span></h3>
+            <p>Pick what it is, give it a short title and pin the spot. A pothole, a pile of rubbish, a streetlight that has been dark for a week.</p>
+          </li>
+          <li>
+            <h3 class="bi bi--s"><span class="bi__bn" lang="bn">ওয়ার্ড অফিসে যায়</span><span class="bi__en">It reaches the ward office</span></h3>
+            <p>The report goes to the office for that ward. If your neighbours already reported the same spot, yours joins their case, and the office sees how many people asked.</p>
+          </li>
+          <li>
+            <h3 class="bi bi--s"><span class="bi__bn" lang="bn">অবস্থা বদলায়</span><span class="bi__en">The office answers</span></h3>
+            <p>Every case carries a colour, and only the ward office can change it. A case they turn down comes with a reason.</p>
+            <ul class="legend">
+              <li class="chip chip--pending">Waiting</li>
+              <li class="chip chip--in_progress">Being fixed</li>
+              <li class="chip chip--resolved">Fixed</li>
+              <li class="chip chip--rejected">Turned down</li>
+            </ul>
+          </li>
+          <li>
+            <h3 class="bi bi--s"><span class="bi__bn" lang="bn">সবাই দেখতে পায়</span><span class="bi__en">Everyone can see it</span></h3>
+            <p>Every case and every change sits on the public map. Anyone can look, with or without an account.</p>
+          </li>
+        </ol>
+        <svg class="route__line" viewBox="0 0 56 800" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw" pathLength="1" d="M28 0C4 60 52 120 28 180S4 300 28 360 52 480 28 540 4 660 28 720 40 780 28 800" stroke="var(--yellow)" stroke-width="5" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>
       </div>
     </div>
   </section>
 
-  <section class="section" id="report" aria-labelledby="report-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="span-5 stack-6">
-          <h2 id="report-h">Ten seconds. One photo. Case filed.</h2>
-          <p class="t-lead">Snap it, let your phone drop the pin, pick a category, add a line. AmarDesh checks for an open case nearby before it reaches the office.</p>
-          <ul class="stack-2">
-            <li>Nine categories, potholes to fire</li>
-            <li>Your phone pins the exact spot</li>
-            <li>Every case you filed, tracked on your account</li>
-          </ul>
-          <p><a class="link" href="app/#report">File a report</a></p>
-        </div>
-        <div class="frame frame--split span-6 start-7 report__photo" data-visual>
-          <img src="/img/issues/pothole.jpg" alt="A pothole in a Dhaka road" width="1280" height="960" loading="lazy">
-          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:56px;--ay-sm:24px">
-            <div class="ui ui-panel faq__cats" role="img" aria-label="The report form's category picker with its nine categories, Pothole picked">
-              <div class="ui-head"><div class="ui-title">Category</div><span class="ui-spacer"></span><div class="ui-meta">9 types</div></div>
-              <div class="faq__chips"><span class="ui-chip is-on">Pothole</span><span class="ui-chip">Garbage</span><span class="ui-chip">Flood</span><span class="ui-chip">Broken light</span><span class="ui-chip">Broken road</span><span class="ui-chip">Water leak</span><span class="ui-chip">Fallen tree</span><span class="ui-chip">Fire</span><span class="ui-chip">Other</span></div>
-            </div>
-          </div></div>
-        </div>
+  <section class="cases" id="cases" aria-labelledby="cases-h">
+    <div class="cases__head">
+      <h2 id="cases-h" class="bi bi--l">
+        <span class="bi__bn" lang="bn">ম্যাপে যা আছে</span>
+        <span class="bi__en">Cases on the public map</span>
+      </h2>
+      <p class="muted">Five of the real cases on the map. Open the map for their photos and what happened next.</p>
+    </div>
+    <div class="strip">
+      <ol>
+          <li><a class="mark mark--pending" href="app/#map"><i aria-hidden="true"></i><b>Rubbish piled on the Buriganga bank</b><span>Old Dhaka · Waiting</span></a></li>
+          <li><a class="mark mark--pending" href="app/#map"><i aria-hidden="true"></i><b>Litter along the Botanical Garden paths</b><span>Mirpur · Waiting</span></a></li>
+          <li><a class="mark mark--resolved" href="app/#map"><i aria-hidden="true"></i><b>Flooded roads in Baridhara DOHS</b><span>Baridhara · Fixed</span></a></li>
+          <li><a class="mark mark--resolved" href="app/#map"><i aria-hidden="true"></i><b>Streets under flood water</b><span>Sylhet · Fixed</span></a></li>
+          <li><a class="mark mark--resolved" href="app/#map"><i aria-hidden="true"></i><b>Fallen tree across the road</b><span>Rajshahi · Fixed</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faq" id="questions" aria-labelledby="faq-h">
+    <div class="faq__inner">
+      <h2 id="faq-h" class="bi bi--l">
+        <span class="bi__bn" lang="bn">জানানোর আগে</span>
+        <span class="bi__en">Before you report</span>
+      </h2>
+      <div>
+        <details open><summary>What can I report?</summary><p>Potholes and broken roads, rubbish, dark streetlights, water leaks, blocked drains and flooding, fallen trees. If it is in a public place and the city should fix it, report it. Anything else goes under Other.</p></details>
+        <details><summary>Is this for emergencies?</summary><p>No. If there is a fire, a crash or someone is in danger, call 999 first.</p></details>
+        <details><summary>Someone already reported it. Should I?</summary><p>Yes. Reports of the same spot join one case, and the ward office sees how many people reported it.</p></details>
+        <details><summary>Who sees my report?</summary><p>The photo, the place and the status are public. Your name and email are not shown on the map.</p></details>
+        <details><summary>What do the colours mean?</summary><p>Red is waiting for the office, yellow is being fixed, green is fixed, grey is turned down with a reason.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="section" id="dhaka" aria-labelledby="dhaka-h">
-    <div class="wrap">
-      <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="dhaka-h">129 wards. Nowhere to hide.</h2>
-          <p class="t-lead">Dhaka North runs 54 wards, Dhaka South runs 75. Each office owns its roads, drains, bins and lights, and now its record is public.</p>
-          <p>Your pin decides which office gets the case, so it never vanishes into a city-wide inbox.</p>
-          <p>The map is open to every citizen: what’s broken, where, and how long it has waited. No account needed.</p>
-          <p><a class="link" href="app/#map">Check your ward’s record</a></p>
-        </div>
-        <div class="dhaka__wall span-6 start-7">
-          <img class="dhaka__a" src="/img/art/rickshaw-painter.jpg" alt="A rickshaw artist painting panels in his Dhaka stall" width="1600" height="1067" loading="lazy">
-          <img class="dhaka__b" src="/img/art/shaheed-minar.jpg" alt="The Central Shaheed Minar in Dhaka" width="1600" height="1064" loading="lazy">
-          <img class="dhaka__c" src="/img/art/rickshaw-panel.jpg" alt="A rickshaw panel painted by Nobo Kumar Bhadra" width="1600" height="780" loading="lazy">
-        </div>
-      </div>
+  <section class="close" aria-labelledby="close-h">
+    <h2 id="close-h" class="bi bi--l">
+      <span class="bi__bn" lang="bn">আজ কিছু ভাঙা দেখেছেন?</span>
+      <span class="bi__en">Saw something broken today? Report it while you are still there.</span>
+    </h2>
+    <div class="acts">
+      <a class="plate plate--go plate--lg" href="app/#report"><span lang="bn">সমস্যা জানান</span> Report a problem</a>
     </div>
-  </section>
-
-  <section class="section" id="questions" aria-labelledby="questions-h">
-    <div class="wrap">
-      <div class="grid grid--top">
-        <div class="span-5 stack-4">
-          <h2 id="questions-h">Before you file</h2>
-          <p class="muted">Straight answers to what people ask first.</p>
-          <p><a class="link" href="mailto:hello@amardesh.example">Write to the AmarDesh desk</a></p>
-          <div class="panel faq__visual">
-            <div class="stage"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:calc(50% - 96px);--ay-sm:24px">
-              <div class="ui ui-panel ui-checks" data-ui="checklist" role="img" aria-label="Issue 2041's status steps: Pending and In progress done, Resolved next">
-                <div class="ui-checks__head"><div class="ui-title">Issue 2041</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 3</div></div>
-                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.66"></i></div>
-                <ul class="ui-checks__list">
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Pending</span></li>
-                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">In progress</span></li>
-                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Resolved</span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>What can I report?</h3><p>Potholes, rubbish, flooding, dead streetlights, broken roads, water leaks, fallen trees and fire. Anything else goes under Other.</p></div>
-          <div class="faq__item"><h3>Is this for emergencies?</h3><p>No. If there’s a fire or someone is in danger, call 999 first. File it here after.</p></div>
-          <div class="faq__item"><h3>Someone already reported it. Now what?</h3><p>Your report joins the open case. More reports, more pressure, and you get every update.</p></div>
-          <div class="faq__item"><h3>What do the four statuses mean?</h3><p>Pending: on the office’s desk. In progress: a crew is on it. Resolved: fixed. Rejected: not a public issue, or not enough detail.</p></div>
-        </div>
-      </div>
-    </div>
+    <div class="close__zebra" aria-hidden="true"></div>
   </section>
 </main>
 
-<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Seen something broken today? Put it on the record.</h2><p class="t-lead">One photo and a pin. The city does the rest.</p></div>
-        <a class="btn btn--primary" href="app/#report">Report it now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-      </div>
-      <p class="close__word" lang="bn" aria-hidden="true">আমার দেশ</p>
+<footer>
+  <div class="foot">
+    <div>
+      <a class="logo" href="./"><img src="/img/logo.webp" alt="AmarDesh home" width="720" height="427"></a>
+      <p>Street problems in Dhaka, on the public record.</p>
     </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo nav__logo--chip" href="#top"><img class="brand" src="/img/logo.webp" alt="AmarDesh" width="360" height="215"></a>
-          <p class="footer__lede">Dhaka’s broken streets, on the public record until they’re fixed.</p>
-        </div>
-        <div class="span-2 footer__col"><h3>AmarDesh</h3><ul><li><a href="#issues">Live feed</a></li><li><a href="#features">How it works</a></li><li><a href="#report">File a report</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>App</h3><ul><li><a href="app/#issues">Issue list</a></li><li><a href="app/#map">Public map</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="app/">Sign in</a></li><li><a href="app/#mine">Your cases</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#questions">FAQ</a></li><li><a href="mailto:hello@amardesh.example">Write to us</a></li></ul></div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 AmarDesh</span>
-        <span class="footer__credit">Photographs from Wikimedia Commons: Mrb Rafi, Joysaha.bd, Priyanch (painting by Nobo Kumar Bhadra), CC BY-SA 4.0; Biswarup Ganguly, CC BY 3.0; Wrleo, CC BY-SA 4.0.</span>
-        <div class="socials"></div>
-      </div>
-    </div>
+    <nav aria-label="Footer">
+      <a href="app/#report">Report a problem</a>
+      <a href="app/#map">Public map</a>
+      <a href="#how">How it works</a>
+      <a href="#questions">Questions</a>
+      <a href="app/">Sign in</a>
+    </nav>
+    <small>Case photos on the map come from the people who reported them, or from Wikimedia Commons with credit in each case.</small>
   </div>
 </footer>
-
-<script type="module" src="/assets/system.js"></script>
-<script type="module" src="/assets/motion/motion.js"></script>
-<script type="module" src="/assets/layout/layout.js"></script>
-<script type="module" src="/assets/diagrams/mount.js"></script>
 </body>
 </html>

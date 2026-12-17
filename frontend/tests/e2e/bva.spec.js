@@ -6,7 +6,7 @@ import { open, h1 } from './helpers.js'
 const PHOTO = fileURLToPath(new URL('../../public/img/issues/pothole.jpg', import.meta.url))
 const status = (page) => page.locator('.form__status')
 const err = (page, id) => page.locator(`#r-${id}-err`)
-const send = (page) => page.getByRole('button', { name: 'File the report' }).click()
+const send = (page) => page.getByRole('button', { name: 'Send report' }).click()
 
 async function fill(page, { photo = true, category = 'Garbage', title = 'Bins', area = 'Dhanmondi' } = {}) {
   if (photo) await page.locator('#r-photo').setInputFiles(PHOTO)
@@ -94,7 +94,7 @@ test('fixing errors and resubmitting clears them', async ({ page }) => {
   await expect(status(page)).toHaveText('4 fields to fix.')
   await fill(page)
   await send(page)
-  await expect(h1(page)).toHaveText('Your cases on the record')
+  await expect(h1(page)).toContainText('Your reports')
 })
 
 test('shared location replaces the area requirement', async ({ page, context }) => {
