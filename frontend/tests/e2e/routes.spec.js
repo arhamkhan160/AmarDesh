@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test'
 import { open, h1, detail, watchErrors } from './helpers.js'
 
 const HEADING = {
-  issues: { citizen: 'Issues near you', authority: 'All issues', admin: 'All issues' },
-  mine: 'Your reports', report: 'Report an issue', map: 'Issue map', queue: 'Ward office queue', overview: 'City overview',
+  issues: { citizen: 'What’s broken near you', authority: 'The city’s case file', admin: 'The city’s case file' },
+  mine: 'Your cases on the record', report: 'File it. Pin it. Watch it get fixed.', map: 'Dhaka’s broken streets, mapped', queue: 'Today’s desk, worst first', overview: 'The state of the city',
 }
 // Which hash routes each role may open; anything else falls back to the role's home view.
 const ALLOWED = {
@@ -95,9 +95,9 @@ test.describe('deep links', () => {
   test('back button returns to previous view', async ({ page }) => {
     await open(page, 'citizen', 'issues')
     await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Map' }).click()
-    await expect(h1(page)).toHaveText('Issue map')
+    await expect(h1(page)).toHaveText('Dhaka’s broken streets, mapped')
     await page.goBack()
-    await expect(h1(page)).toHaveText('Issues near you')
+    await expect(h1(page)).toHaveText('What’s broken near you')
   })
 })
 

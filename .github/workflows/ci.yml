@@ -64,6 +64,8 @@ jobs:
           curl -fsS -m 10 http://localhost:9100/healthz
           # through the gateway to issues-service (public route, needs the DB)
           curl -fsS -m 10 http://localhost:9100/categories | grep -q pothole
+          # the public map: no token, a JSON list
+          curl -fsS -m 10 http://localhost:9100/issues/public | grep -q '^\['
       - name: Rate limit end to end (21 issue submits through the gateway)
         run: |
           # serves a sample photo for ai-engine to fetch

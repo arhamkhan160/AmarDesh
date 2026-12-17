@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-16T20:10:17.763Z",
         "reason": "Claude: false positive; heading sizes come from the kit's system.css (rendered h1 64px vs 18px lead at 1440), which the static scan of the page's inline CSS does not see"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "frontend/index.html"
+        ],
+        "createdAt": "2026-12-17T03:38:34.037Z",
+        "reason": "Claude: false positive; the 1px neutral --u-line rule between the two panes of the app-frame mock (pre-existing, not an accent bar)"
       }
     ]
   }

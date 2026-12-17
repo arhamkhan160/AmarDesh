@@ -17,9 +17,12 @@ const reason = (j) => {
   if (d?.errors) return d.errors.join('; ')
 }
 
-async function call(path, { method = 'GET', body, form } = {}) {
-  const { data } = await supabase.auth.getSession()
-  const headers = { Authorization: `Bearer ${data.session?.access_token ?? ''}` }
+async function call(path, { method = 'GET', body, form, anon } = {}) {
+  const headers = {}
+  if (!anon) {
+    const { data } = await supabase.auth.getSession()
+    headers.Authorization = `Bearer ${data.session?.access_token ?? ''}`
+  }
   if (body) headers['Content-Type'] = 'application/json'
   let r
   try {
@@ -84,6 +87,17 @@ export async function loadAll() {
     }
   })
   return { me, issues }
+}
+
+// The public map: verified issues for anyone, no account needed.
+export async function loadPublic() {
+  const rows = await call('/issues/public', { anon: true })
+  return rows.map((r) => ({
+    id: r.id, title: r.title || CATEGORIES[r.category] || 'Issue', category: r.category, status: SHOW[r.status] ?? 'pending',
+    description: r.description || '', area: r.area || r.address || r.ward || '', ward: r.ward,
+    latitude: r.latitude, longitude: r.longitude, severity_score: (r.severity_score ?? 0) * 10,
+    reports: 1, created_at: r.created_at, photo: r.photo_url, updates: [], next: [],
+  }))
 }
 
 // Upload the photo (imgbb, via issues-service), then send the report.

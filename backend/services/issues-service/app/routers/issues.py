@@ -71,6 +71,28 @@ async def list_issues(
     return [_redact_if_anonymous(dict(r), user) for r in rows]
 
 
+@router.get("/issues/public")
+async def public_issues(conn=Depends(get_conn)):
+    """The public map: no sign-in. Only issues a ward office has verified, and nothing
+    that identifies the reporter. Category form fields stay private; title, area and photo are shown."""
+    rows = await conn.fetch(
+        """
+        select i.id, i.status, i.latitude, i.longitude, i.address, i.description, i.severity_score,
+               i.created_at, i.updated_at, i.structured_data->>'title' as title,
+               i.structured_data->>'area' as area, i.structured_data->>'photo_url' as photo_url,
+               c.slug as category, j.name as ward
+        from issues i
+        join issue_categories c on c.id = i.category_id
+        left join jurisdictions j on j.id = i.jurisdiction_id
+        where i.deleted_at is null
+          and i.status in ('verified', 'assigned', 'in_progress', 'reopened', 'resolved')
+        order by i.created_at desc
+        limit 500
+        """
+    )  # ponytail: newest 500, add a bounding-box filter when the city has more open issues than that
+    return [dict(r) for r in rows]
+
+
 @router.get("/issues/{issue_id}", response_model=IssueOut)
 async def get_issue(issue_id: UUID, conn=Depends(get_conn), user: CurrentUser = Depends(get_current_user)):
     issue = await issues_repo.get_issue(conn, issue_id)

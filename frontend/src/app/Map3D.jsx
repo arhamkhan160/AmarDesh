@@ -43,7 +43,7 @@ function tag(i, onPick) {
   return el
 }
 
-export default function Map3D({ issues, focusId, onPick, compact = false }) {
+export default function Map3D({ issues, focusId, onPick, compact = false, readOnly = false }) {
   const box = useRef(null)
   const map = useRef(null)
   const popup = useRef(null)
@@ -105,7 +105,7 @@ export default function Map3D({ issues, focusId, onPick, compact = false }) {
     el.className = 'ad-pop'
     const b = el.appendChild(document.createElement('b')); b.textContent = i.title
     const s = el.appendChild(document.createElement('span')); s.textContent = `${i.area} · ${STATUSES[i.status]}`
-    const a = el.appendChild(document.createElement('a')); a.href = `#issues/${i.id}`; a.textContent = 'Open the issue'
+    if (!readOnly) { const a = el.appendChild(document.createElement('a')); a.href = `#issues/${i.id}`; a.textContent = 'Open the issue' }
     popup.current = new maplibregl.Popup({ offset: 76, closeButton: false, maxWidth: '260px' }).setLngLat([i.longitude, i.latitude]).setDOMContent(el).addTo(m)
   }, [focusId])
 

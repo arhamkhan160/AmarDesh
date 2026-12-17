@@ -8,7 +8,7 @@ const filter = (page, name) => page.getByRole('group', { name: 'Status' }).getBy
 test.describe('citizen', () => {
   test('sees report button and no office actions', async ({ page }) => {
     await open(page, 'citizen', 'issues/2040')
-    await expect(page.getByRole('link', { name: 'Report an issue' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Report it now' })).toBeVisible()
     await expect(detail(page)).toHaveText('Rubbish pile on the corner')
     await expect(page.locator('.ad-detail').getByRole('button')).toHaveCount(0)
   })
@@ -36,7 +36,7 @@ test.describe('citizen', () => {
     await open(page, 'citizen', 'issues')
     await filter(page, 'Resolved').click()
     await page.getByLabel('Category').selectOption('pothole')
-    await expect(page.getByText('No issues match these filters.')).toBeVisible()
+    await expect(page.getByText('Nothing matches. Loosen the filters.')).toBeVisible()
   })
 
   test('search matches title and area, case-insensitive', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('citizen', () => {
     await search.fill('lane')
     await expect(rows(page)).toHaveCount(2) // "Flooded lane", "Fallen tree across one lane"
     await search.fill('zzz')
-    await expect(page.getByText('No issues match these filters.')).toBeVisible()
+    await expect(page.getByText('Nothing matches. Loosen the filters.')).toBeVisible()
     await search.fill('')
     await expect(rows(page)).toHaveCount(9)
   })
@@ -61,9 +61,9 @@ test.describe('citizen', () => {
 
   test('empty "Your reports" links to the report form', async ({ page }) => {
     await open(page, 'citizen', 'mine')
-    await expect(page.getByText('You have not sent a report yet.')).toBeVisible()
-    await page.locator('.ad-empty').getByRole('link', { name: 'Report an issue' }).click()
-    await expect(h1(page)).toHaveText('Report an issue')
+    await expect(page.getByText('You haven’t filed a case yet. Your street is counting on you.')).toBeVisible()
+    await page.locator('.ad-empty').getByRole('link', { name: 'File your first report' }).click()
+    await expect(h1(page)).toHaveText('File it. Pin it. Watch it get fixed.')
   })
 
   test('detail links to map and OpenStreetMap', async ({ page }) => {
@@ -78,28 +78,28 @@ test.describe('role switch', () => {
   test('switches home view and persists on reload', async ({ page }) => {
     await open(page, 'citizen')
     await page.getByRole('radio', { name: 'Ward office' }).click()
-    await expect(h1(page)).toHaveText('Ward office queue')
+    await expect(h1(page)).toHaveText('Today’s desk, worst first')
     await expect(page).toHaveURL(/#queue$/)
     await page.reload()
     await expect(page.getByRole('radio', { name: 'Ward office' })).toHaveAttribute('aria-checked', 'true')
     await page.getByRole('radio', { name: 'Admin' }).click()
-    await expect(h1(page)).toHaveText('City overview')
+    await expect(h1(page)).toHaveText('The state of the city')
     await page.getByRole('radio', { name: 'Citizen' }).click()
-    await expect(h1(page)).toHaveText('Issues near you')
+    await expect(h1(page)).toHaveText('What’s broken near you')
   })
 
   test('corrupt stored role does not crash the app', async ({ page }) => {
     await page.goto('/app/')
     await page.evaluate(() => localStorage.setItem('amardesh.role', '{not json'))
     await page.reload()
-    await expect(h1(page)).toHaveText('Issues near you')
+    await expect(h1(page)).toHaveText('What’s broken near you')
   })
 })
 
 test.describe('ward office', () => {
   test('queue columns sorted by severity with counts', async ({ page }) => {
     await open(page, 'authority')
-    await expect(page.getByRole('link', { name: 'Report an issue' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Report it now' })).toHaveCount(0)
     for (const [col, n] of [['pending', 3], ['in_progress', 3], ['resolved', 2]]) {
       await expect(page.locator(`#col-${col} em`)).toHaveText(String(n))
     }
@@ -139,6 +139,6 @@ test.describe('admin', () => {
   test('has no report button and no tab to "Your reports"', async ({ page }) => {
     await open(page, 'admin')
     await expect(nav(page).getByRole('link', { name: 'Your reports' })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Report an issue' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Report it now' })).toHaveCount(0)
   })
 })
