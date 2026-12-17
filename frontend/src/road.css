@@ -12,9 +12,10 @@
   --rice: #f4f2ea; --rice-dim: #cbc6b8;
   /* paint: flag green and red, turmeric yellow */
   --green: #0a7a55; --red: #d42838; --yellow: #f3b31b; --grey: #6f6e68;
-  /* the whitewashed wall (app ground) */
-  --lime: #eceee8; --lime-2: #e0e3db; --ink: #1f1e1b; --ink-dim: #4c4a44; --rule: #c4c7be;
-  --green-ink: #00603f; --red-ink: #b81d2c; --yellow-ink: #6e4d00;
+  /* ink: text on yellow or rice paint only */
+  --ink: #1f1e1b;
+  /* paint bright enough to read as text on asphalt */
+  --green-lit: #4fc08d; --red-lit: #ff7b80;
   --font: "Anek Bangla", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 56px; --s8: clamp(72px, 9vw, 128px);
@@ -26,8 +27,8 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
 body { margin: 0; font-family: var(--font); font-stretch: 100%; font-size: 1.0625rem; line-height: 1.55; }
 body.road { background: var(--asphalt); color: var(--rice); }
 body.road { scrollbar-color: var(--asphalt-line) var(--asphalt); caret-color: var(--yellow); }
-html:has(.ad) { scrollbar-color: var(--ink-dim) var(--lime); }
-.ad { caret-color: var(--green-ink); }
+html:has(.ad) { scrollbar-color: var(--asphalt-line) var(--asphalt); }
+.ad { caret-color: var(--yellow); }
 img { max-width: 100%; }
 ::selection { background: var(--yellow); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }

@@ -11,14 +11,9 @@ colors:
   red: "#d42838"
   yellow: "#f3b31b"
   grey: "#6f6e68"
-  lime: "#eceee8"
-  lime-2: "#e0e3db"
+  green-lit: "#4fc08d"
+  red-lit: "#ff7b80"
   ink: "#1f1e1b"
-  ink-dim: "#4c4a44"
-  rule: "#c4c7be"
-  green-ink: "#00603f"
-  red-ink: "#b81d2c"
-  yellow-ink: "#6e4d00"
   paper: "#ffffff"
 typography:
   display:
@@ -74,9 +69,6 @@ components:
   plate-go-hover:
     backgroundColor: "{colors.rice}"
     textColor: "{colors.ink}"
-  plate-go-app-hover:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.yellow}"
   plate-line:
     backgroundColor: "transparent"
     textColor: "{colors.rice}"
@@ -115,17 +107,22 @@ components:
     rounded: "{rounded.plate}"
     padding: "4px 10px"
   field:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.asphalt-2}"
+    textColor: "{colors.rice}"
     rounded: "{rounded.plate}"
     padding: "8px 12px"
     height: "44px"
   filter-on:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.rice}"
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.plate}"
     padding: "4px 12px"
     height: "40px"
+  card:
+    backgroundColor: "{colors.asphalt-2}"
+    textColor: "{colors.rice}"
+    rounded: "{rounded.plate}"
+    padding: "12px"
   app-bar:
     backgroundColor: "{colors.asphalt}"
     textColor: "{colors.rice}"
@@ -140,21 +137,21 @@ components:
 
 The street is the page, and a report is paint on the road: a mark the city cannot drive past. The landing page is warm asphalt from top to bottom, never pure black, painted in the alpana technique of Pohela Boishakh road art. That means thick rice-white line work and flat fills of flag green, flag red and turmeric yellow, laid out like road markings. The vocabulary is lane lines, a dashed centre line, a yellow cross-hatched box junction, a zebra crossing and a shapla (water lily) alpana. Nothing is decoration that a painter could not lay down with a brush on tarmac.
 
-The working app moves onto a whitewashed limewash wall so it reads in daylight. It keeps asphalt only for its top bar (with a painted yellow centre line), brand panels, popups and toasts. On the wall, paint carries state, never ornament: red waiting, yellow being worked, green fixed, grey turned down. The four colours mean the same four things everywhere.
+The app runs on the same road. Its ground is asphalt and its surfaces are lighter asphalt, with rice text and rice borders. The top bar carries a painted yellow centre line. Paint carries state, never ornament: red waiting, yellow being worked, green fixed, grey turned down. The four colours mean the same four things everywhere.
 
 Key headings and primary actions are bilingual, Bangla first, in one typeface. Controls are painted plates with hard edges: thick borders, a 3px corner, no shadows, no glass, no smooth gradients, no cards on cards. The AmarDesh logo keeps its own colours on a rice-white painted chip.
 
 **Key Characteristics:**
-- Asphalt ground across the whole landing page; limewash ground only inside the app.
+- One asphalt road under the landing page and the app; no pale ground anywhere.
 - Flat paint in four colours, each locked to one case status.
 - Thick rice-white line work (3-6px), roughened by one SVG displacement filter.
 - One variable typeface (Anek Bangla) for both scripts, Bangla stacked over English.
 - Hard-edged painted plates as the single control family, with 3px corners.
-- Depth by ground change, borders and paint; no shadows.
+- Depth by asphalt tone, rice borders and paint; no shadows.
 
 ## Colors
 
-Asphalt and limewash grounds, rice-white line paint, and the flag's green and red plus turmeric yellow as flat paint.
+Asphalt grounds, rice-white line paint, and the flag's green and red plus turmeric yellow as flat paint.
 
 ### Primary
 - **Turmeric Yellow** (yellow): the go colour. It fills the primary Report plate and the box junction. It is also the app bar centre line, the active-tab bar, focus rings, selection, the toast border, English heading lines on asphalt and the FAQ plus icon. It doubles as the "being fixed" status.
@@ -162,26 +159,24 @@ Asphalt and limewash grounds, rice-white line paint, and the flag's green and re
 - **Flag Red** (red): "waiting" and "reopened". Used for chips, status track step one, map tags and default category thumbs.
 
 ### Neutral
-- **Warm Asphalt** (asphalt): landing ground, app bar, sign-in brand panel, waiting screen, map popups, toasts.
-- **Lighter Asphalt** (asphalt-2): alternate road bands (How it works, the case strip, the FAQ, the footer).
-- **Asphalt Seam** (asphalt-line): dividers on asphalt, including the FAQ rules.
-- **Rice Paint** (rice): line work, text and outline plates on asphalt; the logo chip.
+- **Warm Asphalt** (asphalt): the ground of the landing page and the app, plus the app bar, popups and toasts.
+- **Lighter Asphalt** (asphalt-2): the surface colour. On the landing page it fills alternate road bands (How it works, the case strip, the FAQ, the footer). In the app it fills fields, hovered and selected rows, queue cards, the start box, the thread, the photo drop zone and the map ground.
+- **Asphalt Seam** (asphalt-line): dividers, list rules, card edges and ghost step outlines.
+- **Rice Paint** (rice): line work, text, outline plates, 2px field and filter borders, and the logo chip.
 - **Dry Rice** (rice-dim): secondary text on asphalt.
 - **Road Grey** (grey): the "turned down" status only.
-- **Limewash** (lime) and **Limewash Shade** (lime-2): the app ground; the shade fills empty severity bars and the map loading ground.
-- **Ink** (ink) and **Faded Ink** (ink-dim): text, borders and selected filters on limewash.
-- **Chalk Rule** (rule): list dividers, ghost step outlines, thread borders.
-- **Paper** (paper): fields, selected rows and queue cards on limewash; text on red, green and grey paint.
+- **Ink** (ink): text on yellow or rice paint only, never on its own ground.
+- **Paper** (paper): text on red, green and grey paint.
 
 ### Tertiary
-- **Deep Green / Deep Red / Deep Turmeric** (green-ink, red-ink, yellow-ink): the paints darkened so they pass AA as text and thin marks on limewash. Used for links, errors, overview figures and severity fills.
+- **Lit Green / Lit Red** (green-lit, red-lit): green and red brightened so they read as text and thin marks on asphalt. Used for links, success and error messages, overview figures, app heading English lines and high severity. Yellow is used as it is.
 
 ### Named Rules
 **The Paint Is Status Rule.** Red means waiting or reopened, yellow means verified, assigned or in progress, green means resolved and grey means rejected. Never use them for any other meaning. The one exception is yellow as the go, focus and heading-accent colour.
 
-**The Ink Twin Rule.** On limewash, paint used as text or a thin mark switches to its ink twin. Full-strength paint appears there only as filled areas.
+**The Lit Paint Rule.** When green or red is used as text or as a thin mark on asphalt, it switches to green-lit or red-lit. Full-strength paint appears only as filled areas.
 
-**The Road Then Wall Rule.** The landing page stays on asphalt end to end. Limewash belongs to the app. Do not drop a pale band into the middle of the road.
+**The One Road Rule.** One asphalt road runs through the landing page and the app. No pale ground appears anywhere; surfaces step up to asphalt-2, never to white.
 
 **The Warm Black Rule.** The darkest ground is asphalt (#2b2a27), never pure black.
 
@@ -195,7 +190,7 @@ Asphalt and limewash grounds, rice-white line paint, and the flag's green and re
 ### Hierarchy
 - **Display** (700, clamp(2rem, 5.2vw, 4.9rem), 1.12): landing hero only, max 22ch. The English line is clamp(1.3rem, 2.3vw, 2.1rem) in yellow.
 - **Headline** (700, clamp(1.8rem, 3.4vw, 2.8rem)): landing section headings, Bangla in rice with the English line in yellow.
-- **Headline (app)** (700, clamp(1.5rem, 2.4vw, 1.9rem)): app page headings, with the English line in green-ink.
+- **Headline (app)** (700, clamp(1.5rem, 2.4vw, 1.9rem)): app page headings, with the English line in green-lit.
 - **Title** (700, 1.35rem): step headings and case titles. On bilingual titles the English line is 1.05rem, weight 500, dimmed.
 - **Body** (400, 1.0625rem, 1.55): running text, with measures held at 34-42rem.
 - **Label** (600, 0.85-0.95rem): chips, filters, metadata and tabular figures.
@@ -209,14 +204,14 @@ Asphalt and limewash grounds, rice-white line paint, and the flag's green and re
 
 Spacing follows a fixed scale (s1-s8). The page edge is fluid (clamp 20-56px) and so is the section rhythm (clamp 72-128px). Landing sections are full-bleed road bands alternating asphalt and asphalt-2. Content centres at a max of 1120px in a 5:7 split (heading on the left, sticky in How it works) that collapses at 860px. The case strip scrolls sideways as a road strip.
 
-The app is a sticky asphalt bar over limewash. Issues use a list-detail split (list 320-420px, detail max 900px), and the map sits beside a 300-380px side list. Both stack at 860px. The ward queue is a three-column board that collapses at 900px, and the report form is a 5:7 split that collapses at 760px. Targets are at least 40px, and primary controls and fields are 44px.
+The app is a sticky asphalt bar over the same asphalt. Issues use a list-detail split (list 320-420px, detail max 900px), and the map sits beside a 300-380px side list. Both stack at 860px. The ward queue is a three-column board that collapses at 900px, and the report form is a 5:7 split that collapses at 760px. Targets are at least 40px, and primary controls and fields are 44px.
 
 ## Elevation & Depth
 
-The system is flat. There are no shadows; the map library's controls and popups have theirs removed. Depth comes from ground change (asphalt to asphalt-2 to limewash to paper), thick borders (2-6px) and paint. A selected row turns paper white with a 2px ink border instead of rising.
+The system is flat. There are no shadows; the map library's controls and popups have theirs removed. Depth comes from two asphalt tones, thick borders (2-6px) and paint. A selected row turns asphalt-2 with a 2px rice border instead of rising.
 
 ### Named Rules
-**The Painted Not Lifted Rule.** Nothing casts a shadow. To stand out, an element gets a heavier border, a paper ground or paint.
+**The Painted Not Lifted Rule.** Nothing casts a shadow. To stand out, an element gets a heavier border, the asphalt-2 surface or paint.
 
 ## Shapes
 
@@ -226,7 +221,7 @@ Every plate, chip, field, card, photo, tag and the logo chip has a 3px corner; t
 
 ### Buttons (Painted Plates)
 - **Shape:** 3px corner and a 3px border in the text colour (2px at the small app size).
-- **Go:** turmeric fill and ink text, 44px minimum height (56px large). On asphalt the hover turns rice; in the app it turns ink with yellow text.
+- **Go:** turmeric fill and ink text, 44px minimum height (56px large). Hover turns rice.
 - **Line:** transparent with a border in the text colour. Hover fills with that colour and inverts the text.
 - **Press:** moves down 2px over 0.15s on the shared ease-out curve. Disabled plates sit at 55% opacity.
 - **Bilingual:** Bangla first at 110% width, then a 2px rule, then English.
@@ -238,13 +233,13 @@ Flat status fill with a 3px corner, 3px 10px padding, weight 600 and no border.
 A painted status dot (40px, 5px rice ring, brushed by the filter) beside the case title on asphalt-2, underlined with a 6px bar in the status paint. They sit on a road strip with a dashed rice centre line and 5px rice edges.
 
 ### Cards / Containers (app)
-3px corners, paper on limewash, a 2px chalk-rule border (ink when emphasised), 12-24px padding and no shadow.
+3px corners, an asphalt-2 fill, a 2px asphalt-line border (rice when emphasised, as on the start box), 12-24px padding and no shadow.
 
 ### Inputs / Fields
-Paper fill, 2px ink border, 3px corner, 44px minimum height. Focus shows a 3px yellow outline. On error the border turns red-ink, with the message in red-ink. The photo drop zone uses a 3px dashed border that turns solid once a photo is added.
+Asphalt-2 fill, 2px rice border, rice text, 3px corner, 44px minimum height. Focus shows a 3px yellow outline. On error the border turns red-lit, with the message in red-lit. The photo drop zone uses a 3px dashed rice-dim border that turns solid rice once a photo is added.
 
 ### Filters and Segmented Toggles
-A 2px ink outline, 3px corner and 40px minimum height. When pressed, the fill turns ink with rice text and the count turns yellow.
+A 2px rice outline, 3px corner and 40px minimum height. When pressed, filters and category picks fill yellow with ink text, and the selected sign-in segment fills rice with ink text.
 
 ### Navigation
 - **Landing header:** sticky asphalt with a 2px seam below. The logo sits on its rice chip at top left. Links are rice text with a 3px yellow underline on hover. Below 860px the links move into a rice-bordered asphalt menu.
@@ -254,10 +249,10 @@ A 2px ink outline, 3px corner and 40px minimum height. When pressed, the fill tu
 It sits on asphalt-2 between 2px seam rules. Questions are rice and turn yellow on hover, answers are dry rice, and a yellow plus icon rotates to a cross when open.
 
 ### Status Track (signature)
-Steps sit in equal columns. Steps that have been reached fill with their paint: red, then yellow, then green (grey if rejected). Steps not yet reached are dashed chalk outlines.
+Steps sit in equal columns. Steps that have been reached fill with their paint: red, then yellow, then green (grey if rejected). Steps not yet reached are dashed asphalt-line outlines.
 
 ### Map Case Tags (signature)
-A 58px photo tag framed in its status paint, with a painted pointer below. The selected tag scales to 1.15 with an ink outline. Tags drop in with a 40ms stagger.
+A 58px photo tag framed in its status paint, with a painted pointer below. The selected tag scales to 1.15 with a rice outline. Tags drop in with a 40ms stagger.
 
 ### Alpana Line Work (signature motion)
 The yellow route line draws itself on scroll, and the shapla blooms in ring by ring on load. With reduced motion, both appear already drawn.
@@ -266,10 +261,10 @@ The yellow route line draws itself on scroll, and the shapla blooms in ring by r
 
 ### Do:
 - **Do** keep every status in its paint, everywhere it appears.
-- **Do** keep the landing page on asphalt from header to footer.
+- **Do** keep the landing page and the app on asphalt, with asphalt-2 for surfaces.
 - **Do** set key headings and primary actions in Bangla and English, Bangla first.
 - **Do** use the 3px corner and 2-6px solid borders on every control and container.
-- **Do** switch to the ink twins when paint is used as text on limewash.
+- **Do** switch to green-lit or red-lit when green or red is used as text on asphalt.
 - **Do** draw road markings as repeating hard-stop stripes, and pass alpana line work through the `#paint` filter.
 - **Do** show the logo in its own colours on the rice-white chip.
 - **Do** give every animation a reduced-motion fallback that shows the finished drawing.
@@ -277,7 +272,7 @@ The yellow route line draws itself on scroll, and the shapla blooms in ring by r
 ### Don't:
 - **Don't** add shadows, glass, blur or smooth colour gradients.
 - **Don't** use pure black.
-- **Don't** put a pale limewash band on the landing page.
+- **Don't** use a pale or white ground or surface anywhere.
 - **Don't** nest cards inside cards.
 - **Don't** add a second typeface or an icon font.
 - **Don't** invent figures, testimonials or counts.
