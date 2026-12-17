@@ -72,9 +72,9 @@ a { color: inherit; text-underline-offset: 4px; }
 .chip--resolved { background: var(--green); color: #fff; }
 .chip--rejected { background: var(--grey); color: #fff; }
 
-/* the logo keeps its own colours on a rice-white painted chip */
-.logo { display: inline-block; line-height: 0; background: var(--rice); padding: 4px 10px; border-radius: 3px; }
-.logo img { height: 40px; width: auto; }
+/* the transparent logo sits straight on the road; a faint rice edge keeps its dark green readable */
+.logo { display: inline-block; line-height: 0; }
+.logo img { height: 54px; width: auto; filter: drop-shadow(1px 0 0 var(--rice)) drop-shadow(-1px 0 0 var(--rice)) drop-shadow(0 1px 0 var(--rice)) drop-shadow(0 -1px 0 var(--rice)); }
 
 /* The signature: painted lines draw themselves as you scroll */
 .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }

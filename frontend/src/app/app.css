@@ -12,7 +12,7 @@
 /* The bar is the road, with its centre line */
 .ad-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); padding: 10px var(--edge) 16px; background: var(--asphalt); color: var(--rice); }
 .ad-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 4px; background: repeating-linear-gradient(90deg, var(--yellow) 0 36px, transparent 36px 64px); }
-.ad-bar .logo img { height: 36px; }
+.ad-bar .logo img { height: 46px; }
 .ad-tabs { display: flex; gap: var(--s2); }
 .ad-tab { padding: 10px 12px; color: var(--rice); text-decoration: none; font-weight: 600; border-bottom: 4px solid transparent; }
 .ad-tab:hover { border-bottom-color: var(--rice-dim); }
