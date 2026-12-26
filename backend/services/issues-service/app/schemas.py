@@ -3,7 +3,7 @@ from enum import Enum
 from typing import Any, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class IssueStatus(str, Enum):
@@ -43,16 +43,28 @@ class ReviewDecisionInput(str, Enum):
 class IssueCreate(BaseModel):
     category_id: UUID
     structured_data: dict[str, Any] = Field(default_factory=dict)
-    description: Optional[str] = None
-    latitude: float
-    longitude: float
-    media_url: str
+    description: Optional[str] = Field(None, max_length=5000)
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    media_url: str = Field(pattern=r"^https?://", max_length=2000)
     is_anonymous: bool = False
+
+    @field_validator("structured_data")
+    @classmethod
+    def _short_text(cls, data: dict[str, Any]) -> dict[str, Any]:
+        # title and area ride in here next to the category's own answers
+        for key, value in data.items():
+            if isinstance(value, str) and len(value) > (2000 if key.endswith("_url") else 255):
+                raise ValueError(f"'{key}' is too long")
+            # both are shown publicly as images
+            if key in ("photo_url", "thumb_url") and value and not str(value).startswith(("https://", "http://")):
+                raise ValueError(f"'{key}' must be a web address")
+        return data
 
 
 class StatusUpdate(BaseModel):
     status: IssueStatus
-    note: Optional[str] = None
+    note: Optional[str] = Field(None, max_length=1000)
 
 
 class VoteCreate(BaseModel):
@@ -65,12 +77,13 @@ class FollowUpCreate(BaseModel):
 
 
 class DisputeCreate(BaseModel):
-    reason: str
+    reason: str = Field(min_length=1, max_length=1000)
 
 
 class ReviewDecisionRequest(BaseModel):
     decision: ReviewDecisionInput
     category_id: Optional[UUID] = None
+    note: Optional[str] = Field(None, max_length=1000)
 
 
 class MediaUploadOut(BaseModel):
@@ -115,6 +128,13 @@ class IssueOut(BaseModel):
     sla_due_at: Optional[datetime]
     created_at: datetime
     updated_at: datetime
+    report_count: int = 1  # this report plus the duplicates that joined it
+
+
+class HistoryOut(BaseModel):
+    to_status: IssueStatus
+    note: Optional[str]
+    created_at: datetime
 
 
 class ReviewQueueOut(BaseModel):

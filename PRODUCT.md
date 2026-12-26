@@ -31,7 +31,7 @@ Reports are public by default and tied to a ward office. Duplicate reports of th
 - Playwright e2e and unit tests cover routes, roles and workflows; copy changes must update the tests.
 
 ## Brand Commitments
-- The AmarDesh logo (`frontend/public/img/logo.webp`, `logo-mark.png`) stays.
+- The AmarDesh logo (`frontend/public/img/logo.png`, `logo-mark.png`) stays.
 - Colours: Bangladesh flag green and red stay as brand colours, with yellow added to the scheme (user decision, 2026-12-17).
 - Bilingual: key headings and actions in Bangla and English together (user decision, 2026-12-17).
 - Copy must read as written by a person: plain, specific, impactful; no slogans or generated-sounding lines (user decision, 2026-12-17).

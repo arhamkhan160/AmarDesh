@@ -80,21 +80,30 @@ async def upsert_merit(
 ) -> bool:
     """Returns True if this is a newly-awarded merit (not previously held),
     for the merit_awarded notification (§11)."""
-    existing = await conn.fetchrow(
-        "select 1 from business_merits where business_id = $1 and merit_type = $2 and (expires_at is null or expires_at > now())",
+    held = await conn.fetchval(
+        """
+        update business_merits set metadata = $3
+        where id = (
+            select id from business_merits
+            where business_id = $1 and merit_type = $2 and (expires_at is null or expires_at > now()) limit 1
+        )
+        returning id
+        """,
         business_id,
         merit_type,
+        metadata,
     )
+    if held is not None:
+        return False
     await conn.execute(
         """
         insert into business_merits (business_id, merit_type, expires_at, metadata)
         values ($1, $2, $3, $4)
-        on conflict (business_id, merit_type, expires_at)
-        do update set metadata = excluded.metadata
+        on conflict do nothing
         """,
         business_id,
         merit_type,
         expires_at,
         metadata,
     )
-    return existing is None
+    return True

@@ -102,10 +102,6 @@ components:
     textColor: "{colors.paper}"
     rounded: "{rounded.plate}"
     padding: "3px 10px"
-  logo-chip:
-    backgroundColor: "{colors.rice}"
-    rounded: "{rounded.plate}"
-    padding: "4px 10px"
   field:
     backgroundColor: "{colors.asphalt-2}"
     textColor: "{colors.rice}"
@@ -139,7 +135,7 @@ The street is the page, and a report is paint on the road: a mark the city canno
 
 The app runs on the same road. Its ground is asphalt and its surfaces are lighter asphalt, with rice text and rice borders. The top bar carries a painted yellow centre line. Paint carries state, never ornament: red waiting, yellow being worked, green fixed, grey turned down. The four colours mean the same four things everywhere.
 
-Key headings and primary actions are bilingual, Bangla first, in one typeface. Controls are painted plates with hard edges: thick borders, a 3px corner, no shadows, no glass, no smooth gradients, no cards on cards. The AmarDesh logo keeps its own colours on a rice-white painted chip.
+Key headings and primary actions are bilingual, Bangla first, in one typeface. Controls are painted plates with hard edges: thick borders, a 3px corner, no shadows, no glass, no smooth gradients, no cards on cards. The AmarDesh logo keeps its own colours straight on the asphalt, with a hairline rice edge.
 
 **Key Characteristics:**
 - One asphalt road under the landing page and the app; no pale ground anywhere.
@@ -162,7 +158,7 @@ Asphalt grounds, rice-white line paint, and the flag's green and red plus turmer
 - **Warm Asphalt** (asphalt): the ground of the landing page and the app, plus the app bar, popups and toasts.
 - **Lighter Asphalt** (asphalt-2): the surface colour. On the landing page it fills alternate road bands (How it works, the case strip, the FAQ, the footer). In the app it fills fields, hovered and selected rows, queue cards, the start box, the thread, the photo drop zone and the map ground.
 - **Asphalt Seam** (asphalt-line): dividers, list rules, card edges and ghost step outlines.
-- **Rice Paint** (rice): line work, text, outline plates, 2px field and filter borders, and the logo chip.
+- **Rice Paint** (rice): line work, text, outline plates, 2px field and filter borders.
 - **Dry Rice** (rice-dim): secondary text on asphalt.
 - **Road Grey** (grey): the "turned down" status only.
 - **Ink** (ink): text on yellow or rice paint only, never on its own ground.
@@ -215,7 +211,7 @@ The system is flat. There are no shadows; the map library's controls and popups 
 
 ## Shapes
 
-Every plate, chip, field, card, photo, tag and the logo chip has a 3px corner; thin bars use 2px. Circles are reserved for route stops, case dots and status dots. Lines are thick: 2px for app chrome, 3px for plates and photos, 4-6px for landing marks and the box junction. Repeating hard-stop stripes (lane lines, centre lines, zebra crossing, cross-hatch) are road paint and belong to the world. Line art on asphalt goes through one SVG turbulence filter (`#paint`) so its edges read as brushed. Steps not yet reached are dashed ghost outlines.
+Every plate, chip, field, card, photo and tag has a 3px corner; thin bars use 2px. Circles are reserved for route stops, case dots and status dots. Lines are thick: 2px for app chrome, 3px for plates and photos, 4-6px for landing marks and the box junction. Repeating hard-stop stripes (lane lines, centre lines, zebra crossing, cross-hatch) are road paint and belong to the world. Line art on asphalt goes through one SVG turbulence filter (`#paint`) so its edges read as brushed. Steps not yet reached are dashed ghost outlines.
 
 ## Components
 
@@ -242,7 +238,7 @@ Asphalt-2 fill, 2px rice border, rice text, 3px corner, 44px minimum height. Foc
 A 2px rice outline, 3px corner and 40px minimum height. When pressed, filters and category picks fill yellow with ink text, and the selected sign-in segment fills rice with ink text.
 
 ### Navigation
-- **Landing header:** sticky asphalt with a 2px seam below. The logo sits on its rice chip at top left. Links are rice text with a 3px yellow underline on hover. Below 860px the links move into a rice-bordered asphalt menu.
+- **Landing header:** sticky asphalt with a 2px seam below. The transparent logo sits at top left. Links are rice text with a 3px yellow underline on hover. Below 860px the links move into a rice-bordered asphalt menu.
 - **App bar:** sticky asphalt with a dashed yellow centre line along its foot. Tabs carry a 4px bottom bar that is dim on hover and yellow when current.
 
 ### FAQ (landing)
@@ -266,7 +262,7 @@ The yellow route line draws itself on scroll, and the shapla blooms in ring by r
 - **Do** use the 3px corner and 2-6px solid borders on every control and container.
 - **Do** switch to green-lit or red-lit when green or red is used as text on asphalt.
 - **Do** draw road markings as repeating hard-stop stripes, and pass alpana line work through the `#paint` filter.
-- **Do** show the logo in its own colours on the rice-white chip.
+- **Do** show the logo in its own colours, transparent, straight on the asphalt.
 - **Do** give every animation a reduced-motion fallback that shows the finished drawing.
 
 ### Don't:

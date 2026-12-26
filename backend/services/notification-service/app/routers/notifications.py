@@ -19,7 +19,7 @@ async def create_notification(body: NotificationCreate, conn=Depends(get_conn)):
 
 @router.get("/notifications", response_model=list[NotificationOut])
 async def list_notifications(
-    limit: int = Query(50, le=200),
+    limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     conn=Depends(get_conn),
     user: CurrentUser = Depends(get_current_user),

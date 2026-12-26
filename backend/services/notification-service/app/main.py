@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.routers import notifications, preferences
 from shared.db import close_pool, init_pool
+from shared.errors import add_db_error_handlers
 from shared.logging_config import setup_logging
 
 setup_logging()
@@ -17,6 +18,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="notification-service", lifespan=lifespan)
+add_db_error_handlers(app)
 
 app.include_router(notifications.router)
 app.include_router(preferences.router)

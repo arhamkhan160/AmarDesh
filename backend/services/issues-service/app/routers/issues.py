@@ -5,7 +5,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.dependencies import get_conn
 from app.repositories import issues_repo
-from app.schemas import DisputeCreate, FollowUpCreate, IssueCreate, IssueOut, StatusUpdate, VoteCreate
+from app.schemas import (
+    DisputeCreate,
+    FollowUpCreate,
+    HistoryOut,
+    IssueCreate,
+    IssueOut,
+    IssueStatus,
+    StatusUpdate,
+    VoteCreate,
+)
 from app.services import issue_service
 from shared.auth import CurrentUser, get_current_user, require_roles
 from shared.rate_limit import rate_limit_for_user
@@ -20,6 +29,18 @@ def _redact_if_anonymous(issue: dict, viewer: CurrentUser) -> dict:
     if issue.get("is_anonymous") and viewer.role != "admin" and issue.get("reporter_id") != viewer.id:
         issue = dict(issue)
         issue["reporter_id"] = None
+    return issue
+
+
+# Until a ward office has checked a report, only its reporter and staff can see it.
+UNCHECKED = {"submitted", "ai_processing", "pending_review"}
+
+
+async def _visible_issue(conn, issue_id: UUID, viewer: CurrentUser):
+    issue = await issues_repo.get_issue(conn, issue_id)
+    staff = viewer.role in ("authority", "admin")
+    if issue is None or (issue["status"] in UNCHECKED and not staff and issue["reporter_id"] != viewer.id):
+        raise HTTPException(status_code=404, detail="Issue not found")
     return issue
 
 
@@ -49,9 +70,11 @@ async def create_issue(
 @router.get("/issues", response_model=list[IssueOut])
 async def list_issues(
     jurisdiction_id: Optional[UUID] = Query(None),
-    status: Optional[str] = Query(None),
+    status: Optional[IssueStatus] = Query(None),
     category_id: Optional[UUID] = Query(None),
     assigned_authority_id: Optional[UUID] = Query(None),
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
     conn=Depends(get_conn),
     user: CurrentUser = Depends(get_current_user),
 ):
@@ -62,11 +85,13 @@ async def list_issues(
     rows = await issues_repo.list_issues(
         conn,
         jurisdiction_id=effective_jurisdiction,
-        status=status,
+        status=status.value if status else None,
         category_id=category_id,
         assigned_authority_id=assigned_authority_id,
         viewer_id=user.id,
         viewer_role=user.role,
+        limit=limit,
+        offset=offset,
     )
     return [_redact_if_anonymous(dict(r), user) for r in rows]
 
@@ -80,7 +105,9 @@ async def public_issues(conn=Depends(get_conn)):
         select i.id, i.status, i.latitude, i.longitude, i.address, i.description, i.severity_score,
                i.created_at, i.updated_at, i.structured_data->>'title' as title,
                i.structured_data->>'area' as area, i.structured_data->>'photo_url' as photo_url,
-               c.slug as category, j.name as ward
+               i.structured_data->>'thumb_url' as thumb_url,
+               c.slug as category, j.name as ward,
+               1 + (select count(*) from issues d where d.duplicate_of_issue_id = i.id) as report_count
         from issues i
         join issue_categories c on c.id = i.category_id
         left join jurisdictions j on j.id = i.jurisdiction_id
@@ -95,10 +122,14 @@ async def public_issues(conn=Depends(get_conn)):
 
 @router.get("/issues/{issue_id}", response_model=IssueOut)
 async def get_issue(issue_id: UUID, conn=Depends(get_conn), user: CurrentUser = Depends(get_current_user)):
-    issue = await issues_repo.get_issue(conn, issue_id)
-    if issue is None:
-        raise HTTPException(status_code=404, detail="Issue not found")
-    return _redact_if_anonymous(dict(issue), user)
+    return _redact_if_anonymous(dict(await _visible_issue(conn, issue_id, user)), user)
+
+
+@router.get("/issues/{issue_id}/history", response_model=list[HistoryOut])
+async def get_history(issue_id: UUID, conn=Depends(get_conn), user: CurrentUser = Depends(get_current_user)):
+    """Every move of the case with the office's note. Who made the move is not included."""
+    await _visible_issue(conn, issue_id, user)
+    return [dict(r) for r in await issues_repo.list_history(conn, issue_id)]
 
 
 @router.patch("/issues/{issue_id}/status", response_model=IssueOut)
@@ -125,9 +156,7 @@ async def vote_on_issue(
     conn=Depends(get_conn),
     voter: CurrentUser = Depends(rate_limit_for_user("vote_cast", VOTES_PER_DAY, 86400)),
 ):
-    issue = await issues_repo.get_issue(conn, issue_id)
-    if issue is None:
-        raise HTTPException(status_code=404, detail="Issue not found")
+    issue = await _visible_issue(conn, issue_id, voter)
     await issue_service.cast_vote(conn, issue, voter, body.vote_type)
 
 

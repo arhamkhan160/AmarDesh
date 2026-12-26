@@ -81,7 +81,7 @@ test.describe('role switch', () => {
     await expect(h1(page)).toContainText('Your ward’s queue')
     await expect(page).toHaveURL(/#queue$/)
     await page.reload()
-    await expect(page.getByRole('radio', { name: 'Ward office' })).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByRole('radio', { name: 'Ward office' })).toBeChecked()
     await page.getByRole('radio', { name: 'Admin' }).click()
     await expect(h1(page)).toContainText('Across the city')
     await page.getByRole('radio', { name: 'Citizen' }).click()
@@ -141,4 +141,37 @@ test.describe('admin', () => {
     await expect(nav(page).getByRole('link', { name: 'Your reports' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Report a problem' })).toHaveCount(0)
   })
+})
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 375, height: 760 } })
+
+  test('list and case take turns, and back returns to the same place', async ({ page }) => {
+    await open(page, 'citizen', 'issues')
+    await expect(detail(page)).toBeHidden()
+    const last = rows(page).last()
+    await last.scrollIntoViewIfNeeded()
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+    await last.click()
+    await expect(detail(page)).toBeInViewport()
+    await expect(rows(page).first()).toBeHidden()
+    await page.getByRole('link', { name: 'Back to the list' }).click()
+    await expect(last).toBeInViewport()
+  })
+
+  test('a long link in a description does not push the page sideways', async ({ page }) => {
+    await page.goto('/app/')
+    await page.evaluate(() => localStorage.setItem('amardesh.edits', JSON.stringify({ 2041: { title: `Trucks${'parked'.repeat(20)}`, description: `https://example.com/${'a'.repeat(200)}` } })))
+    await open(page, 'citizen', 'issues/2041')
+    await expect(page.locator('.ad-desc')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+})
+
+test('a file that is not a photo is refused, and a good one clears the error', async ({ page }) => {
+  await open(page, 'citizen', 'report')
+  await page.locator('#r-photo').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') })
+  await expect(page.locator('#r-photo-err')).toContainText('won’t open as a photo')
+  await page.locator('#r-photo').setInputFiles('public/img/issues/pothole.jpg')
+  await expect(page.locator('#r-photo-err')).toHaveCount(0)
 })

@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 # ── businesses ───────────────────────────────────────────────────────
@@ -40,7 +40,7 @@ class BusinessOut(BaseModel):
 # ── sponsorships ─────────────────────────────────────────────────────
 class SponsorshipCreate(BaseModel):
     issue_id: UUID
-    amount: float
+    amount: float = Field(gt=0, lt=1e8)  # numeric(10,2)
 
 
 class SponsorshipVerify(BaseModel):
@@ -67,8 +67,8 @@ class SponsorshipOut(BaseModel):
 
 # ── marketplace ──────────────────────────────────────────────────────
 class BidCreate(BaseModel):
-    proposed_amount: float
-    eta_days: int
+    proposed_amount: float = Field(gt=0, lt=1e8)
+    eta_days: int = Field(ge=0, le=3650)
     message: Optional[str] = None
 
 
@@ -112,7 +112,7 @@ class AdCampaignCreate(BaseModel):
     creative_text: Optional[str] = None
     creative_media_url: Optional[str] = None
     target_jurisdiction_id: Optional[UUID] = None
-    budget_per_day: float
+    budget_per_day: float = Field(gt=0, lt=1e8)
     starts_at: Optional[datetime] = None
     ends_at: Optional[datetime] = None
 

@@ -18,7 +18,7 @@ async def get_balance(conn=Depends(get_conn), user: CurrentUser = Depends(get_cu
 
 @router.get("/rewards/ledger", response_model=list[LedgerEntryOut])
 async def get_ledger(
-    limit: int = Query(50, le=200),
+    limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     conn=Depends(get_conn),
     user: CurrentUser = Depends(get_current_user),

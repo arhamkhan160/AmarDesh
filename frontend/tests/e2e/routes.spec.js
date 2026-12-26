@@ -82,9 +82,9 @@ test.describe('deep links', () => {
     await expect(detail(page)).toHaveText('Open drain cover on the footpath')
   })
 
-  test('#issues/<unknown id> falls back to first issue', async ({ page }) => {
+  test('#issues/<unknown id> says so instead of showing another case', async ({ page }) => {
     await open(page, 'citizen', 'issues/9999')
-    await expect(detail(page)).toHaveText('Pothole by the bus stop')
+    await expect(detail(page)).toHaveText('We can’t find that case')
   })
 
   test('#map/<id> marks that issue in the map list', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('static assets', () => {
     await open(page, 'citizen', 'issues')
     const imgs = page.locator('img.ad-cat--photo')
     await expect(imgs.first()).toBeVisible()
-    const broken = await imgs.evaluateAll((els) => els.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src))
-    expect(broken).toEqual([])
+    // polled: a photo still on its way is not a broken one
+    await expect.poll(() => imgs.evaluateAll((els) => els.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src))).toEqual([])
   })
 })

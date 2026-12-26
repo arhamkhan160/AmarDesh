@@ -39,8 +39,8 @@ async def get_city_growth(conn: asyncpg.Connection, jurisdiction_id: Optional[UU
         select
             d.day::text as day,
             j.jurisdiction_id,
-            count(i.id) filter (where i.created_at::date = d.day) as issues_created,
-            count(i.id) filter (where i.status = 'resolved' and i.updated_at::date = d.day) as issues_resolved,
+            count(distinct i.id) filter (where i.created_at::date = d.day) as issues_created,
+            count(distinct i.id) filter (where i.status = 'resolved' and i.updated_at::date = d.day) as issues_resolved,
             coalesce(sum(s.amount) filter (where s.status = 'released' and s.updated_at::date = d.day), 0) as sponsorship_released
         from days d
         cross join jur j

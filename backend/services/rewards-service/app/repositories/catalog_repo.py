@@ -13,6 +13,7 @@ async def list_catalog(conn: asyncpg.Connection, jurisdiction_scope_id: Optional
         select * from reward_catalog
         where is_active = true
           and (stock_remaining is null or stock_remaining > 0)
+          and (valid_until is null or valid_until > now())
           and (jurisdiction_scope_id is null or jurisdiction_scope_id = $1)
         order by points_cost asc
         """,
@@ -21,7 +22,9 @@ async def list_catalog(conn: asyncpg.Connection, jurisdiction_scope_id: Optional
 
 
 async def get_catalog_item(conn: asyncpg.Connection, catalog_item_id: UUID) -> Optional[asyncpg.Record]:
-    return await conn.fetchrow("select * from reward_catalog where id = $1", catalog_item_id)
+    return await conn.fetchrow(
+        "select * from reward_catalog where id = $1 and (valid_until is null or valid_until > now())", catalog_item_id
+    )
 
 
 async def decrement_stock(conn: asyncpg.Connection, catalog_item_id: UUID) -> bool:

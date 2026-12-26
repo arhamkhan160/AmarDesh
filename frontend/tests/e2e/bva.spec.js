@@ -111,7 +111,8 @@ test('shared location replaces the area requirement', async ({ page, context }) 
 test('denied location shows guidance and still needs an area', async ({ page }) => {
   await fill(page, { area: null })
   await page.locator('#r-where').click()
-  await expect(page.getByText('Location was not shared. Allow it in the browser, or write the area instead.')).toBeVisible()
+  await expect(page.getByText('Location was not shared. Allow it in the browser, or pick the spot on the map.')).toBeVisible()
+  await expect(page.locator('.ad-pin')).toBeVisible() // the way out: a map to pin the spot on
   await send(page)
   await expect(err(page, 'where')).toBeVisible()
 })

@@ -30,6 +30,7 @@ async def create(
 
 async def citizen_had_interaction(
     conn: asyncpg.Connection,
+    business_id: UUID,
     citizen_id: UUID,
     related_sponsorship_id: Optional[UUID],
     related_lead_id: Optional[UUID],
@@ -41,10 +42,11 @@ async def citizen_had_interaction(
             """
             select 1 from sponsorships s
             join issues i on i.id = s.issue_id
-            where s.id = $1 and i.reporter_id = $2
+            where s.id = $1 and i.reporter_id = $2 and s.business_id = $3
             """,
             related_sponsorship_id,
             citizen_id,
+            business_id,
         )
         return row is not None
     if related_lead_id:
@@ -52,10 +54,35 @@ async def citizen_had_interaction(
             """
             select 1 from marketplace_leads l
             join issues i on i.id = l.issue_id
-            where l.id = $1 and i.reporter_id = $2
+            join marketplace_bids b on b.id = l.assigned_bid_id
+            where l.id = $1 and i.reporter_id = $2 and b.business_id = $3
             """,
             related_lead_id,
             citizen_id,
+            business_id,
         )
         return row is not None
     return False
+
+
+async def already_reviewed(
+    conn: asyncpg.Connection,
+    business_id: UUID,
+    citizen_id: UUID,
+    related_sponsorship_id: Optional[UUID],
+    related_lead_id: Optional[UUID],
+) -> bool:
+    # The table's unique constraint can't catch this: one of the two links is always NULL.
+    return await conn.fetchval(
+        """
+        select exists(
+            select 1 from business_reviews
+            where business_id = $1 and citizen_id = $2
+              and related_sponsorship_id is not distinct from $3 and related_lead_id is not distinct from $4
+        )
+        """,
+        business_id,
+        citizen_id,
+        related_sponsorship_id,
+        related_lead_id,
+    )

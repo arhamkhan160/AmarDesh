@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
-from app.dependencies import get_conn
+from app.dependencies import current_business_id, get_conn
 from app.schemas import SponsorshipCreate, SponsorshipOut, SponsorshipRelease, SponsorshipVerify
 from app.services import sponsorship_service
 from shared.auth import CurrentUser, get_current_user, require_roles
@@ -12,17 +12,17 @@ router = APIRouter(tags=["sponsorships"])
 
 @router.post("/sponsorships", response_model=SponsorshipOut, status_code=201)
 async def create_sponsorship(
-    body: SponsorshipCreate, conn=Depends(get_conn), business: CurrentUser = Depends(require_roles("business"))
+    body: SponsorshipCreate, conn=Depends(get_conn), business_id: UUID = Depends(current_business_id)
 ):
-    sponsorship = await sponsorship_service.create(conn, business.id, body.issue_id, body.amount)
+    sponsorship = await sponsorship_service.create(conn, business_id, body.issue_id, body.amount)
     return dict(sponsorship)
 
 
 @router.post("/sponsorships/{sponsorship_id}/escrow", response_model=SponsorshipOut)
 async def escrow_sponsorship(
-    sponsorship_id: UUID, conn=Depends(get_conn), business: CurrentUser = Depends(require_roles("business"))
+    sponsorship_id: UUID, conn=Depends(get_conn), business_id: UUID = Depends(current_business_id)
 ):
-    sponsorship = await sponsorship_service.escrow(conn, sponsorship_id, business.id)
+    sponsorship = await sponsorship_service.escrow(conn, sponsorship_id, business_id)
     return dict(sponsorship)
 
 
