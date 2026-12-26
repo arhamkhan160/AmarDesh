@@ -31,7 +31,8 @@ async def find_nearest_fallback(conn: asyncpg.Connection, lat: float, lng: float
                 st_setsrid(st_point(centroid_lng, centroid_lat), 4326)::geography,
                 st_setsrid(st_point($1, $2), 4326)::geography
               ) <= fallback_radius_km * 1000
-        order by st_distance(
+        -- a ward in range beats the city corporation that contains it (enum order: ward first)
+        order by type, st_distance(
                 st_setsrid(st_point(centroid_lng, centroid_lat), 4326)::geography,
                 st_setsrid(st_point($1, $2), 4326)::geography
               ) asc

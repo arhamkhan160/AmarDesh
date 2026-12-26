@@ -24,10 +24,13 @@ async def create_review(
         raise HTTPException(status_code=422, detail="rating must be between 1 and 5")
 
     had_interaction = await reviews_repo.citizen_had_interaction(
-        conn, citizen_id, related_sponsorship_id, related_lead_id
+        conn, business_id, citizen_id, related_sponsorship_id, related_lead_id
     )
     if not had_interaction:
         raise HTTPException(status_code=403, detail="You may only review a business you had a real interaction with")
+
+    if await reviews_repo.already_reviewed(conn, business_id, citizen_id, related_sponsorship_id, related_lead_id):
+        raise HTTPException(status_code=409, detail="You have already reviewed this")
 
     return await reviews_repo.create(
         conn, business_id, citizen_id, related_sponsorship_id, related_lead_id, rating, comment

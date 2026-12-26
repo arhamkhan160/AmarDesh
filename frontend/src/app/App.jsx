@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CATEGORIES, STATUSES, ROLES, SEED, GLYPH, P, timeAgo, sevLevel } from './data.js'
-import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsList, listUsers, setUserRole, loadPublic } from './api.js'
+import { CATEGORIES, STATUSES, ROLES, SEED, GLYPH, P, timeAgo, since, sevLevel, initials } from './data.js'
+import { LIVE, supabase, loadAll, sendReport, moveIssue, categoryForms, wardsList, listUsers, setUserRole, loadPublic, loadHistory } from './api.js'
 
 const Map3D = lazy(() => import('./Map3D.jsx'))
+const PinMap = lazy(() => import('./PinMap.jsx'))
 
 const Logo = () => <a className="logo" href="../"><img src="../img/logo.png" alt="AmarDesh home" width="360" height="213" /></a>
 
@@ -38,6 +39,19 @@ const TABS = {
 const HOME = { citizen: 'issues', authority: 'queue', admin: 'overview' }
 const OFFICE = { authority: 'Ward office', admin: 'Admin' }
 
+const TITLES = { issues: 'Issues', map: 'Map', mine: 'Your reports', report: 'Report a problem', queue: 'Queue', overview: 'Overview', people: 'People' }
+const useTitle = (t) => useEffect(() => { document.title = `${t} · AmarDesh` }, [t])
+
+// The phone layout: one column, one thing at a time.
+const phone = () => matchMedia('(max-width: 860px)').matches
+
+// The hash is the router, so the skip link moves focus itself instead of changing it.
+const Skip = () => <a className="ad-skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main').focus() }}>Skip to content</a>
+
+// "Mirpur 10 · Ward 4", without saying the ward twice when that is all we know.
+const place = (i) => [...new Set([i.area, i.ward])].filter(Boolean).join(' · ')
+const bySeverity = (a, b) => (b.severity_score ?? -1) - (a.severity_score ?? -1)
+
 // Animate a state change with the View Transitions API where the browser has it.
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const transition = (fn) => (document.startViewTransition && !reduce() ? document.startViewTransition(() => flushSync(fn)) : fn())
@@ -45,7 +59,10 @@ const buzz = () => navigator.vibrate?.(8)
 
 function useStored(key, init) {
   const [v, setV] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? init } catch { return init } })
-  const set = (next) => { setV(next); localStorage.setItem(key, JSON.stringify(next)) }
+  const set = (next) => {
+    setV(next)
+    try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* storage full or blocked: it lasts until the tab closes */ }
+  }
   return [v, set]
 }
 
@@ -53,12 +70,16 @@ function useHashRoute() {
   const read = () => location.hash.replace(/^#\/?/, '').split('/')
   const [route, setRoute] = useState(read)
   useEffect(() => {
-    const on = () => transition(() => setRoute(read()))
+    const on = () => setRoute(read())
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [])
   return route
 }
+
+// Read before Supabase clears the link's tokens from the address.
+const CAME_TO_RESET = LIVE && location.hash.includes('type=recovery')
+const DEAD_LINK = LIVE && location.hash.includes('error_code=')
 
 export default function App() {
   const [rawView, param] = useHashRoute()
@@ -71,15 +92,16 @@ export default function App() {
 
   // Live mode: Supabase session, then the signed-in user's role and issues from the API.
   const [session, setSession] = useState(undefined)
+  const [recovering, setRecovering] = useState(CAME_TO_RESET)
   const [live, setLive] = useState(null)
   const [loadErr, setLoadErr] = useState(null)
   useEffect(() => {
     if (!LIVE) return
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { setSession(s); if (e === 'PASSWORD_RECOVERY') setRecovering(true) })
     return () => data.subscription.unsubscribe()
   }, [])
-  const reload = () => loadAll().then((d) => { setLive(d); setLoadErr(null) }, (e) => setLoadErr(e))
+  const reload = () => loadAll().then((d) => { tries.current = 0; setLive(d); setLoadErr(null) }, (e) => setLoadErr(e))
   // A cold start fails with a network error or a 50x: keep retrying for about two minutes.
   const tries = useRef(0)
   const retrying = Boolean(loadErr?.retry) && tries.current < 12
@@ -89,7 +111,7 @@ export default function App() {
     return () => clearTimeout(t)
   }, [loadErr])
   const userId = session?.user?.id
-  useEffect(() => { if (LIVE && userId) reload(); else setLive(null) }, [userId])
+  useEffect(() => { setLoadErr(null); tries.current = 0; if (LIVE && userId) reload(); else setLive(null) }, [userId])
 
   // A role the app has no screens for yet (business) gets the citizen app.
   const role = LIVE ? (TABS[live?.me.role] ? live.me.role : 'citizen') : demoRole
@@ -98,17 +120,22 @@ export default function App() {
   const allowed = [...TABS[role].map(([id]) => id), 'issues', ...(role === 'citizen' ? ['report', 'mine'] : [])]
   const view = allowed.includes(rawView) ? rawView : HOME[role]
 
+  useTitle(LIVE && !session ? (rawView === 'map' ? 'Public map' : 'Sign in') : TITLES[view])
+  useEffect(() => { scrollTo(0, 0) }, [view])
+
   const say = (text) => setToast({ text, key: Date.now() })
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2800); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), Math.max(2800, toast.text.length * 60)); return () => clearTimeout(t) }, [toast])
 
   const addReport = async (issue) => {
+    let told = 'Sent to the ward office. You can follow it here.'
     if (LIVE) {
       const sent = await sendReport(issue)
       await reload()
       issue = { id: sent.id }
+      if (sent.status === 'duplicate') told = 'Someone already reported this spot. Your report joined their case.'
     } else setMine([issue, ...mine])
     buzz()
-    say('Sent to the ward office. You can follow it here.')
+    say(told)
     location.hash = `#mine/${issue.id}`
   }
   const act = async (issue, status, text) => {
@@ -124,11 +151,13 @@ export default function App() {
 
   if (LIVE && session === undefined) return null
   // The map is public: anyone can see where each verified problem is, signed in or not.
+  if (LIVE && session && recovering) return <NewPassword onDone={() => { setRecovering(false); location.hash = ''; say('Password changed.') }} />
   if (LIVE && !session) return rawView === 'map' ? <PublicMap focusId={param} /> : <SignIn />
   if (LIVE && !live) return <Wait err={loadErr?.message} retrying={retrying} onRetry={() => { tries.current = 0; setLoadErr(null); reload() }} />
 
   return (
     <div className="ad" data-role={role}>
+      <Skip />
       <header className="ad-bar">
         <Logo />
         <nav className="ad-tabs" aria-label="App">
@@ -144,19 +173,19 @@ export default function App() {
         ) : (
           <div className="ad-role" role="radiogroup" aria-label="View as">
             {Object.entries(ROLES).map(([k, v]) => (
-              <button key={k} type="button" role="radio" aria-checked={role === k} className="ad-role__opt" onClick={() => switchRole(k)}>{v}</button>
+              <label key={k} className="ad-role__opt"><input type="radio" name="role" checked={role === k} onChange={() => switchRole(k)} /><span>{v}</span></label>
             ))}
           </div>
         )}
         {role === 'citizen' && <Go current={view === 'report' ? 'page' : undefined} />}
       </header>
-      <main className="ad-main" id="main">
+      <main className="ad-main" id="main" tabIndex={-1}>
         {view === 'report' && <ReportView onSubmit={addReport} />}
         {view === 'map' && <MapView issues={issues} focusId={param} />}
         {view === 'queue' && <QueueView issues={issues} act={act} />}
         {view === 'overview' && <OverviewView issues={issues} role={role} />}
         {view === 'people' && <PeopleView meId={live?.me.id} say={say} />}
-        {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} empty="You haven’t reported anything yet." />}
+        {view === 'mine' && <IssuesView issues={issues.filter((i) => i.own)} selectedId={param} base="mine" role={role} act={act} />}
         {view === 'issues' && <IssuesView issues={issues} selectedId={param} base="issues" role={role} act={act} />}
       </main>
       <div className="ad-toast-slot" role="status" aria-live="polite">
@@ -171,12 +200,14 @@ function StatusChip({ status }) {
 }
 
 function Severity({ score }) {
+  if (score == null) return <span className="ad-sev ad-sev--none">Not scored yet</span>
   return <span className={`ad-sev ad-sev--${sevLevel(score)}`} title={`Severity ${score.toFixed(1)} of 10`}><i style={{ '--k': score / 10 }} />{score.toFixed(1)}</span>
 }
 
 function Thumb({ issue, lg }) {
-  return issue.photo
-    ? <img className={`ad-cat ad-cat--photo${lg ? ' ad-cat--lg' : ''}`} src={issue.photo} alt="" />
+  const [dead, setDead] = useState(false) // the photo host can lose a file: fall back to the category mark
+  return issue.photo && !dead
+    ? <img className={`ad-cat ad-cat--photo${lg ? ' ad-cat--lg' : ''}`} src={issue.thumb || issue.photo} alt="" onError={() => setDead(true)} />
     : <span className={`ad-cat ad-cat--${issue.status}${lg ? ' ad-cat--lg' : ''}`} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: GLYPH[issue.category] ?? P.pin }} />
       </span>
@@ -189,17 +220,33 @@ const NEXT = {
   resolved: [['in_progress', 'Reopen', 'Reopened for another visit.']],
   rejected: [['pending', 'Reopen', 'Reopened for review.']],
 }
+// The reporter reads this, and in live mode a rejection can't be taken back, so it asks first.
+const REASONS = ['Not a public issue.', 'Already fixed.', 'The photo does not show the problem.', 'This spot is not run by the city.']
 function Actions({ issue, act, small }) {
+  const [busy, setBusy] = useState(false)
+  const [reject, setReject] = useState(null) // the status a rejection leads to, while its reason is being picked
+  const [reason, setReason] = useState(REASONS[0])
+  const go = async (to, text) => { setBusy(true); await act(issue, to, text); setBusy(false); setReject(null) }
+  const size = small ? ' plate--sm' : ''
+  if (reject) return (
+    <div className="ad-actions ad-reject">
+      <label className="ad-select"><span>Reason, sent to the reporter</span>
+        <select autoFocus value={reason} onChange={(e) => setReason(e.target.value)}>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
+      </label>
+      <button type="button" className={`plate plate--go${size}`} disabled={busy} onClick={() => go(reject, reason)}>Reject report</button>
+      <button type="button" className={`plate plate--line${size}`} disabled={busy} onClick={() => setReject(null)}>Cancel</button>
+    </div>
+  )
   return (
     <div className="ad-actions">
       {(issue.next ?? NEXT[issue.status]).map(([to, label, text], n) => (
-        <button key={to} type="button" className={`plate ${n === 0 ? 'plate--go' : 'plate--line'}${small ? ' plate--sm' : ''}`} onClick={() => act(issue, to, text)}>{label}</button>
+        <button key={to} type="button" className={`plate ${n === 0 ? 'plate--go' : 'plate--line'}${size}`} disabled={busy} onClick={() => (label === 'Reject' ? setReject(to) : go(to, text))}>{label}</button>
       ))}
     </div>
   )
 }
 
-function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matches these filters.' }) {
+function IssuesView({ issues, selectedId, base, role, act }) {
   const [status, setStatus] = useState('all')
   const [category, setCategory] = useState('all')
   const [q, setQ] = useState('')
@@ -208,11 +255,27 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matc
     (status === 'all' || i.status === status) &&
     (category === 'all' || i.category === category) &&
     (!q || `${i.title} ${i.area}`.toLowerCase().includes(q.toLowerCase())))
-  const selected = issues.find((i) => i.id === selectedId) || shown[0]
+  const selected = selectedId ? issues.find((i) => i.id === selectedId) : shown[0]
   const count = (s) => issues.filter((i) => s === 'all' || i.status === s).length
+  const clear = () => { setStatus('all'); setCategory('all'); setQ('') }
+
+  // On a phone the list and the case take turns; coming back returns to the same place in the list.
+  const at = useRef(0)
+  useLayoutEffect(() => { if (phone()) scrollTo(0, selectedId ? 0 : at.current) }, [selectedId])
+
+  if (base === 'mine' && issues.length === 0 && !selectedId) return (
+    <section className="ad-overview" aria-labelledby="list-h">
+      <H1 id="list-h" bn="আপনার অভিযোগ" en="Your reports" />
+      <div className="ad-start ad-empty">
+        <h2 className="ad-start__h">You haven’t reported anything yet.</h2>
+        <p>Your reports stay here with their status and what the ward office wrote back.</p>
+        <p><a className="link" href="#report">Report your first problem</a></p>
+      </div>
+    </section>
+  )
 
   return (
-    <div className="ad-split">
+    <div className="ad-split" data-open={selectedId ? '' : undefined}>
       <section className="ad-list" aria-labelledby="list-h">
         <div className="ad-list__head">
           {base === 'mine' ? <H1 id="list-h" bn="আপনার অভিযোগ" en="Your reports" />
@@ -238,13 +301,13 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matc
             </select>
           </label>
         </div>
-        {shown.length === 0 ? <p className="ad-empty">{empty} {base === 'mine' && <a className="link" href="#report">Report your first problem</a>}</p> : (
+        {shown.length === 0 ? <p className="ad-empty">Nothing matches these filters. <button type="button" className="ad-textbtn" onClick={clear}>Clear filters</button></p> : (
           <ul className="ad-rows">
             {shown.map((i, n) => (
               <li key={i.id} style={{ '--n': n }}>
-                <a className="ad-row" href={`#${base}/${i.id}`} aria-current={selected?.id === i.id ? 'true' : undefined}>
+                <a className="ad-row" href={`#${base}/${i.id}`} aria-current={selected?.id === i.id ? 'true' : undefined} onClick={() => { at.current = scrollY }}>
                   <Thumb issue={i} />
-                  <span className="ad-row__text"><b>{i.title}</b><span>{caseNo(i.id)} · {i.area} · {CATEGORIES[i.category]}{i.reports > 1 ? ` · ${i.reports} reports` : ''}</span></span>
+                  <span className="ad-row__text"><b>{i.title}</b><span>{i.area} · {CATEGORIES[i.category]}{i.reports > 1 ? ` · ${i.reports} reports` : ''} · {caseNo(i.id)}</span></span>
                   <StatusChip status={i.status} />
                   <span className="ad-row__age">{timeAgo(i.created_at)}</span>
                 </a>
@@ -253,7 +316,13 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matc
           </ul>
         )}
       </section>
-      {selected ? <IssueDetail key={selected.id} issue={selected} role={role} act={act} /> : <section className="ad-detail ad-detail--empty" aria-label="No issue picked" />}
+      {selected ? <IssueDetail key={selected.id} issue={selected} role={role} act={act} base={base} /> : selectedId ? (
+        <section className="ad-detail" aria-labelledby="detail-h">
+          <a className="ad-back link" href={`#${base}`}>Back to the list</a>
+          <h2 id="detail-h" className="ad-h2">We can’t find that case</h2>
+          <p className="ad-lead">The link may be wrong, or the ward office has not checked the report yet.</p>
+        </section>
+      ) : null}
     </div>
   )
 }
@@ -261,15 +330,19 @@ function IssuesView({ issues, selectedId, base, role, act, empty = 'Nothing matc
 const STEPS = ['pending', 'in_progress', 'resolved']
 const caseNo = (id) => `#${String(id).replace(/^new-/, '').slice(0, 8)}`
 
-function IssueDetail({ issue, role, act }) {
+function IssueDetail({ issue, role, act, base }) {
+  const [history, setHistory] = useState(null)
+  const [noPhoto, setNoPhoto] = useState(false)
+  useEffect(() => { if (LIVE) loadHistory(issue).then(setHistory, () => {}) }, [issue.raw]) // without it the summary in issue.updates still shows
   const at = issue.status === 'rejected' ? -1 : STEPS.indexOf(issue.status)
   const osm = `https://www.openstreetmap.org/?mlat=${issue.latitude}&mlon=${issue.longitude}#map=18/${issue.latitude}/${issue.longitude}`
   return (
     <section className="ad-detail" aria-labelledby="detail-h">
+      <a className="ad-back link" href={`#${base}`}>Back to the list</a>
       <div className="ad-detail__top">
         <Thumb issue={issue} lg />
         <div>
-          <p className="ad-meta">Case {issue.id} · {CATEGORIES[issue.category]} · {issue.area}{issue.ward ? ` · ${issue.ward}` : ''}</p>
+          <p className="ad-meta">Case {caseNo(issue.id)} · {CATEGORIES[issue.category]} · {place(issue)}</p>
           <h2 id="detail-h" className="ad-h2">{issue.title}</h2>
         </div>
       </div>
@@ -278,9 +351,9 @@ function IssueDetail({ issue, role, act }) {
         <div><dt>Status</dt><dd><StatusChip status={issue.status} /></dd></div>
         <div><dt>Severity</dt><dd><Severity score={issue.severity_score} /></dd></div>
         <div><dt>Reports</dt><dd className="ad-num">{issue.reports}</dd></div>
-        <div><dt>Reported</dt><dd>{timeAgo(issue.created_at)} ago</dd></div>
+        <div><dt>Reported</dt><dd>{since(issue.created_at)}</dd></div>
       </dl>
-      {issue.photo && <img className="ad-photo" src={issue.photo} alt={`Photo sent with the report: ${issue.title}`} />}
+      {issue.photo && (noPhoto ? <p className="ad-meta ad-nophoto">The photo can’t be loaded right now.</p> : <img className="ad-photo" onError={() => setNoPhoto(true)} src={issue.photo} alt={`Photo sent with the report: ${issue.title}`} />)}
       <p className="ad-desc">{issue.description}</p>
       <ol className="ad-steps" aria-label="Progress">
         {issue.status === 'rejected'
@@ -289,9 +362,9 @@ function IssueDetail({ issue, role, act }) {
       </ol>
       <h3 className="ad-h3">Updates</h3>
       <ul className="ad-thread">
-        {issue.updates.map((u, n) => (
+        {(history ?? issue.updates).map((u, n) => (
           <li key={n} className={u.by === 'Reporter' ? 'is-me' : ''}>
-            <span className="ad-thread__by">{u.by} · {timeAgo(u.at)}</span>
+            <span className="ad-thread__by">{u.by} · {since(u.at)}</span>
             <p>{u.text}</p>
           </li>
         ))}
@@ -309,11 +382,14 @@ function MapView({ issues, focusId, readOnly }) {
   const located = issues.filter((i) => i.latitude != null && i.longitude != null)
   const shown = located.filter((i) => status === 'all' || (status === 'open' ? ['pending', 'in_progress'].includes(i.status) : i.status === status))
   const pick = (id) => { location.hash = `#map/${id}` }
+  // On a phone the list sits under the map, so picking a row would otherwise change something off screen.
+  const mapBox = useRef(null)
+  const show = (id) => { pick(id); if (phone()) mapBox.current.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' }) }
   return (
-    <section className="ad-mapview" aria-labelledby="map-h">
+    <section className="ad-mapview" aria-labelledby="map-h" ref={mapBox}>
       <div className="ad-mapview__side">
         <H1 id="map-h" bn="সমস্যার মানচিত্র" en="Every report, on the map" />
-        <p className="ad-meta">Each mark is a case, with its photo and its colour. Tap one to see where it stands.{readOnly && ' You don’t need an account to see this map.'}</p>
+        <p className="ad-meta">Each mark is a case, with its photo and its colour. Tap one to see where it stands. New reports appear once the ward office has checked them.{readOnly && ' You don’t need an account to see this map.'}</p>
         <div className="ad-filters" role="group" aria-label="Show">
           {[['open', 'Open'], ['all', 'All'], ...Object.entries(STATUSES)].map(([k, v]) => (
             <button key={k} type="button" className={`ad-filter ad-filter--${k}`} aria-pressed={status === k} onClick={() => setStatus(k)}>{v}</button>
@@ -322,7 +398,7 @@ function MapView({ issues, focusId, readOnly }) {
         <ul className="ad-maplist">
           {shown.map((i) => (
             <li key={i.id}>
-              <button type="button" className="ad-maprow" aria-current={focusId === i.id ? 'true' : undefined} onClick={() => pick(i.id)}>
+              <button type="button" className="ad-maprow" aria-current={focusId === i.id ? 'true' : undefined} onClick={() => show(i.id)}>
                 <i className={`ad-dot ad-dot--${i.status}`} aria-hidden="true" />
                 <span><b>{i.title}</b><span>{i.area} · {STATUSES[i.status]}</span></span>
                 <Severity score={i.severity_score} />
@@ -352,17 +428,24 @@ function QueueView({ issues, act }) {
         <p className="ad-meta">{rejected.length} rejected</p>
       </div>
       <div className="ad-board">
-        {cols.map((c) => {
-          const list = issues.filter((i) => i.status === c).sort((a, b) => b.severity_score - a.severity_score)
-          return (
-            <section key={c} className={`ad-col ad-col--${c}`} aria-labelledby={`col-${c}`}>
+        {cols.map((c) => <QueueColumn key={c} c={c} list={issues.filter((i) => i.status === c).sort(bySeverity)} act={act} />)}
+      </div>
+    </section>
+  )
+}
+
+const FIRST = 20 // cards per column before "Show all", so a long Pending pile doesn't bury the other two on a phone
+function QueueColumn({ c, list, act }) {
+  const [all, setAll] = useState(false)
+  return (
+            <section className={`ad-col ad-col--${c}`} aria-labelledby={`col-${c}`}>
               <h2 id={`col-${c}`} className="ad-col__h"><i className={`ad-dot ad-dot--${c}`} aria-hidden="true" />{STATUSES[c]}<em>{list.length}</em></h2>
               <ul className="ad-col__list">
-                {list.map((i) => (
+                {(all ? list : list.slice(0, FIRST)).map((i) => (
                   <li key={i.id} className="ad-qcard" style={{ viewTransitionName: `q${i.id.replace(/\W/g, '')}` }}>
                     <a className="ad-qcard__link" href={`#issues/${i.id}`}>
                       <Thumb issue={i} />
-                      <span className="ad-row__text"><b>{i.title}</b><span>{caseNo(i.id)} · {i.area}{i.ward ? ` · ${i.ward}` : ''} · {timeAgo(i.created_at)}</span></span>
+                      <span className="ad-row__text"><b>{i.title}</b><span>{place(i)} · {timeAgo(i.created_at)} · {caseNo(i.id)}</span></span>
                     </a>
                     <div className="ad-qcard__foot">
                       <Severity score={i.severity_score} />
@@ -372,41 +455,27 @@ function QueueView({ issues, act }) {
                 ))}
                 {list.length === 0 && <li className="ad-empty">Nothing here.</li>}
               </ul>
+              {!all && list.length > FIRST && <button type="button" className="plate plate--line ad-more" onClick={() => setAll(true)}>Show all {list.length}</button>}
             </section>
-          )
-        })}
-      </div>
-    </section>
   )
 }
 
-function useCount(to) {
-  const [v, setV] = useState(reduce() ? to : 0)
-  useEffect(() => {
-    if (reduce()) return setV(to)
-    let raf, t0
-    const step = (t) => { t0 ??= t; const k = Math.min(1, (t - t0) / 900); setV(to * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step) }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [to])
-  return v
-}
 function Stat({ label, value, digits = 0, tone }) {
-  const v = useCount(value)
-  return <div className={`ad-stat${tone ? ` ad-stat--${tone}` : ''}`}><dt>{label}</dt><dd className="ad-num">{v.toFixed(digits)}</dd></div>
+  return <div className={`ad-stat${tone ? ` ad-stat--${tone}` : ''}`}><dt>{label}</dt><dd className="ad-num">{value.toFixed(digits)}</dd></div>
 }
 
 function OverviewView({ issues, role }) {
   const open = issues.filter((i) => ['pending', 'in_progress'].includes(i.status))
-  const avg = open.reduce((s, i) => s + i.severity_score, 0) / (open.length || 1)
+  const scored = open.filter((i) => i.severity_score != null)
+  const avg = scored.reduce((s, i) => s + i.severity_score, 0) / (scored.length || 1)
   const byCat = Object.keys(CATEGORIES).map((k) => [k, issues.filter((i) => i.category === k).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])
   const maxCat = Math.max(1, ...byCat.map(([, n]) => n))
   const wards = [...new Set(issues.map((i) => i.ward).filter(Boolean))].map((w) => {
     const list = issues.filter((i) => i.ward === w)
     const o = list.filter((i) => ['pending', 'in_progress'].includes(i.status))
-    return { w, open: o.length, resolved: list.filter((i) => i.status === 'resolved').length, sev: Math.max(0, ...o.map((i) => i.severity_score)) }
-  }).sort((a, b) => b.sev - a.sev)
-  const urgent = [...open].sort((a, b) => b.severity_score - a.severity_score).slice(0, 3)
+    return { w, open: o.length, resolved: list.filter((i) => i.status === 'resolved').length, sev: [...o].sort(bySeverity)[0]?.severity_score ?? null }
+  }).sort((a, b) => (b.sev ?? -1) - (a.sev ?? -1))
+  const urgent = [...open].sort(bySeverity).slice(0, 3)
   return (
     <section className="ad-overview" aria-labelledby="ov-h">
       <H1 id="ov-h" bn="পুরো শহরে" en="Across the city" />
@@ -414,7 +483,7 @@ function OverviewView({ issues, role }) {
         <div className="ad-start">
           <h2 className="ad-start__h">No reports yet</h2>
           <p>When people start reporting, the totals, the most serious cases and each ward office’s load appear here.</p>
-          {LIVE && role === 'admin' && <p>Meanwhile, give ward offices their accounts: on <a className="link" href="#people">People</a>, set someone's role to Ward office and pick their ward.</p>}
+          {LIVE && role === 'admin' && <p>Meanwhile, give ward offices their accounts: on <a className="link" href="#people">People</a>, set someone’s role to Ward office and pick their ward.</p>}
         </div>
       )}
       <dl className="ad-stats" data-quiet={open.length === 0 || undefined}>
@@ -429,7 +498,7 @@ function OverviewView({ issues, role }) {
           {urgent.length === 0 && <p className="ad-panel__empty">No open cases.</p>}
           <ol className="ad-urgent">
             {urgent.map((i) => (
-              <li key={i.id}><a className="ad-urgent__row" href={`#issues/${i.id}`}><Thumb issue={i} /><span className="ad-row__text"><b>{i.title}</b><span>{i.area} · {i.ward}</span></span><Severity score={i.severity_score} /></a></li>
+              <li key={i.id}><a className="ad-urgent__row" href={`#issues/${i.id}`}><Thumb issue={i} /><span className="ad-row__text"><b>{i.title}</b><span>{place(i)}</span></span><Severity score={i.severity_score} /></a></li>
             ))}
           </ol>
         </section>
@@ -460,6 +529,21 @@ function OverviewView({ issues, role }) {
   )
 }
 
+// A phone photo is 5 to 12 MB: over the upload limit, slow on mobile data, and it carries the place it was taken.
+// Redrawing it at 1600px fixes all three, and throws when the file is not a picture.
+async function shrink(file) {
+  const img = await createImageBitmap(file)
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height))
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) })
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height) // see-through PNGs turn black in a JPEG
+  ctx.drawImage(img, 0, 0, c.width, c.height)
+  const blob = await new Promise((done) => c.toBlob(done, 'image/jpeg', 0.82))
+  if (!blob) throw new Error('empty image')
+  return new File([blob], 'photo.jpg', { type: 'image/jpeg' })
+}
+const dataUrl = (file) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(file) })
+
 const EMPTY = { title: '', category: '', description: '', area: '' }
 
 function ReportView({ onSubmit }) {
@@ -472,28 +556,36 @@ function ReportView({ onSubmit }) {
   const [loc, setLoc] = useState(null)
   const [locMsg, setLocMsg] = useState('')
   const [errors, setErrors] = useState({})
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const [picking, setPicking] = useState(false)
+  const fixed = (k) => setErrors(({ [k]: _, ...rest }) => rest)
+  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); fixed(k === 'area' && !LIVE ? 'where' : k) }
   // Live mode: each category's own fields (backend form_schema: select, boolean, text).
   const catFields = LIVE ? categoryForms().find((c) => c.slug === f.category)?.form_schema.fields ?? [] : []
-  const setX = (k, v) => setExtra({ ...extra, [k]: v })
+  const setX = (k, v) => { setExtra({ ...extra, [k]: v }); fixed(`x-${k}`) }
 
   const locate = () => {
-    if (!navigator.geolocation) return setLocMsg('This browser cannot share a location. Write the area instead.')
+    const failed = (msg) => { setLocMsg(msg); setPicking(true) }
+    if (!navigator.geolocation) return failed('This browser cannot share a location. Pick the spot on the map.')
     setLocMsg('Finding your location')
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLoc({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }); setLocMsg(''); buzz() },
-      () => setLocMsg('Location was not shared. Allow it in the browser, or write the area instead.'),
+      (p) => { setLoc({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }); setLocMsg(''); setPicking(false); fixed('where'); buzz() },
+      () => failed('Location was not shared. Allow it in the browser, or pick the spot on the map.'),
       { enableHighAccuracy: true, timeout: 10000 },
     )
   }
 
-  const pickPhoto = (e) => {
-    const file = e.target.files?.[0]
-    setFile(file ?? null)
-    if (!file) return setPhoto(null)
-    const r = new FileReader()
-    r.onload = () => setPhoto(r.result)
-    r.readAsDataURL(file)
+  const pickPhoto = async (e) => {
+    const picked = e.target.files?.[0]
+    if (!picked) return // cancelled: keep the photo they had
+    try {
+      const small = await shrink(picked)
+      setFile(small)
+      setPhoto(await dataUrl(small))
+      fixed('photo')
+    } catch {
+      setFile(null); setPhoto(null)
+      setErrors((x) => ({ ...x, photo: 'This file won’t open as a photo. Try a JPG or PNG.' }))
+    }
   }
 
   const submit = async (e) => {
@@ -503,7 +595,7 @@ function ReportView({ onSubmit }) {
     if (!f.category) err.category = 'Pick the category that fits best.'
     if (!f.title.trim()) err.title = 'Write a short title, like “Pothole by the bus stop”.'
     if (!loc && !f.area.trim()) err.where = 'Share your location, or write the area.'
-    if (LIVE && !loc) err.where = 'Share your location so the ward office can find it.'
+    if (LIVE && !loc) err.where = 'Share your location, or pick the spot on the map.'
     for (const fd of catFields) if (fd.required && (extra[fd.key] ?? '') === '') err[`x-${fd.key}`] = `Answer “${fd.label}”.`
     setErrors(err)
     if (Object.keys(err).length) {
@@ -515,11 +607,12 @@ function ReportView({ onSubmit }) {
     try {
       await onSubmit({
         id: `new-${Date.now()}`, own: true, title: f.title.trim(), category: f.category, status: 'pending',
-        description: f.description.trim() || f.title.trim(), area: f.area.trim() || 'Your location',
-        latitude: loc?.latitude ?? null, longitude: loc?.longitude ?? null, severity_score: 0, reports: 1,
+        description: f.description.trim() || f.title.trim(), area: f.area.trim() || (LIVE ? '' : 'Your location'),
+        latitude: loc?.latitude ?? null, longitude: loc?.longitude ?? null, severity_score: null, reports: 1,
         created_at: new Date().toISOString(), photo,
         updates: [{ at: new Date().toISOString(), by: 'Reporter', text: 'Report sent with 1 photo.' }],
-        file, slug: f.category, fields: extra, // live mode
+        file, slug: f.category, // live mode; answers to a category they moved away from stay behind
+        fields: Object.fromEntries(catFields.filter((fd) => (extra[fd.key] ?? '') !== '').map((fd) => [fd.key, extra[fd.key]])),
       })
     } catch (e) {
       setSendErr(e.message)
@@ -581,21 +674,28 @@ function ReportView({ onSubmit }) {
           </div>
           <div className="field">
             <label htmlFor="r-description">What you saw</label>
-            <textarea id="r-description" rows={3} value={f.description} onChange={set('description')} />
+            <textarea id="r-description" rows={3} maxLength={5000} value={f.description} onChange={set('description')} />
           </div>
           <div className="field">
             <label htmlFor="r-where">Where</label>
             <div className="ad-where">
-              <button {...field('where')} type="button" className={`plate plate--line${loc ? ' is-set' : ''}`} onClick={locate}>{loc ? 'Location shared' : 'Use my location'}</button>
-              <input type="text" aria-label="Area, if you do not share your location" placeholder="Or write the area" value={f.area} onChange={set('area')} />
+              <button {...field('where')} type="button" className={`plate plate--line${loc ? ' is-set' : ''}`} onClick={locate}>{loc ? (loc.accuracy == null ? 'Spot picked' : 'Location shared') : 'Use my location'}</button>
+              <button type="button" className="plate plate--line" aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? 'Close the map' : 'Pick on the map'}</button>
             </div>
-            {loc && <p className="ad-hint">Pinned within {Math.round(loc.accuracy)} m.</p>}
+            {picking && (
+              <Suspense fallback={<p className="ad-hint">Loading the map</p>}>
+                <p className="ad-hint">Move the map until the pin is on the spot.</p>
+                <PinMap start={loc} onMove={(p) => { setLoc(p); setLocMsg(''); fixed('where') }} />
+              </Suspense>
+            )}
+            {loc && <p className="ad-hint">{loc.accuracy == null ? 'Pinned on the map.' : `Pinned within ${Math.round(loc.accuracy)} m.`}</p>}
+            <input type="text" maxLength={255} aria-label="Area, if you do not share your location" placeholder={LIVE ? 'Area or landmark (optional)' : 'Or write the area'} value={f.area} onChange={set('area')} />
             {locMsg && <p className="ad-hint" role="status">{locMsg}</p>}
             <Err id="where" />
           </div>
-        </div>
         <div className="acts"><button className="plate plate--go plate--lg" type="submit" disabled={sending}>{sending ? 'Sending' : <><span lang="bn">পাঠান</span> Send report</>}</button></div>
         <p className="form__status" role="status">{sendErr || (Object.keys(errors).length ? `${Object.keys(errors).length} field${Object.keys(errors).length > 1 ? 's' : ''} to fix.` : '')}</p>
+        </div>
       </form>
     </section>
   )
@@ -622,11 +722,46 @@ function AuthBrand() {
   )
 }
 
+const authError = ({ message, status }) =>
+  message === 'Invalid login credentials' ? 'That email and password do not match. Check both and try again.'
+    : !status ? 'Could not reach the sign-in service. Check your connection and try again.' : message
+
+// Opened from the link in a password-reset email: signed in, but only here to pick a new password.
+function NewPassword({ onDone }) {
+  const [password, setPassword] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true); setErr('')
+    const { error } = await supabase.auth.updateUser({ password })
+    setBusy(false)
+    if (error) setErr(authError(error)); else onDone()
+  }
+  return (
+    <div className="ad ad-auth">
+      <AuthBrand />
+      <main className="ad-auth__main" id="main" tabIndex={-1}>
+        <form className="ad-auth__form" onSubmit={submit}>
+          <h1 className="ad-auth__title">Set a new password</h1>
+          <div className="field">
+            <label htmlFor="n-password">New password</label>
+            <input id="n-password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="n-hint" />
+            <span id="n-hint" className="ad-auth__hint">At least 8 characters.</span>
+          </div>
+          <button className="plate plate--go plate--lg ad-auth__go" type="submit" disabled={busy}>{busy ? 'One moment' : 'Save password'}</button>
+          <p className="ad-auth__msg ad-auth__msg--bad" role="status">{err}</p>
+        </form>
+      </main>
+    </div>
+  )
+}
+
 function SignIn() {
   const [mode, setMode] = useState('in')
   const [f, setF] = useState({ name: '', email: '', password: '' })
   const [show, setShow] = useState(false)
-  const [msg, setMsg] = useState(null)
+  const [msg, setMsg] = useState(DEAD_LINK ? { bad: true, text: 'That link has expired or was already used. Ask for a new one.' } : null)
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const switchTo = (m) => { setMode(m); setMsg(null) }
@@ -634,39 +769,46 @@ function SignIn() {
     e.preventDefault()
     setBusy(true); setMsg(null)
     const { email, password } = f
+    const back = location.href.split('#')[0]
+    if (mode === 'forgot') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: back })
+      setBusy(false)
+      return setMsg(error ? { bad: true, text: authError(error) } : { text: `If ${email} has an account, a link to set a new password is on its way.` })
+    }
     const { data, error } = mode === 'in'
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: location.href.split('#')[0] } })
+      : await supabase.auth.signUp({ email, password, options: { data: { full_name: f.name.trim() }, emailRedirectTo: back } })
     setBusy(false)
-    if (error) return setMsg({ bad: true, text: error.message === 'Invalid login credentials' ? 'That email and password do not match. Check both and try again.' : error.message })
+    if (error) return setMsg({ bad: true, text: authError(error) })
     if (mode === 'up' && !data.session) setMsg({ text: `We sent a confirmation link to ${email}. Open it, then sign in here.` })
   }
   return (
     <div className="ad ad-auth">
       <AuthBrand />
-      <main className="ad-auth__main" id="main">
+      <main className="ad-auth__main" id="main" tabIndex={-1}>
         <form className="ad-auth__form" onSubmit={submit} noValidate={false}>
           <div className="ad-seg" role="group" aria-label="Account" data-mode={mode}>
             <button type="button" className="ad-seg__opt" aria-pressed={mode === 'in'} onClick={() => switchTo('in')}>Sign in</button>
             <button type="button" className="ad-seg__opt" aria-pressed={mode === 'up'} onClick={() => switchTo('up')}>Create account</button>
           </div>
           <div className="ad-auth__head" key={mode}>
-            <h1 className="ad-auth__title">{mode === 'in' ? 'Sign in' : 'Create an account'}</h1>
-            <p className="ad-auth__sub">{mode === 'in' ? 'Report problems and follow the cases near you.' : 'Free for anyone in Dhaka.'}</p>
+            <h1 className="ad-auth__title">{{ in: 'Sign in', up: 'Create an account', forgot: 'Reset your password' }[mode]}</h1>
+            <p className="ad-auth__sub">{{ in: 'Report problems and follow the cases near you.', up: 'Free for anyone in Dhaka.', forgot: 'We’ll email you a link to set a new one.' }[mode]}</p>
           </div>
           {mode === 'up' && (
             <div className="field ad-enter"><label htmlFor="s-name">Your name</label><input id="s-name" type="text" autoComplete="name" value={f.name} onChange={set('name')} required /></div>
           )}
           <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set('email')} required /></div>
-          <div className="field">
+          {mode !== 'forgot' && <div className="field">
             <label htmlFor="s-password">Password</label>
             <div className="ad-pass">
               <input id="s-password" type={show ? 'text' : 'password'} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={8} value={f.password} onChange={set('password')} required aria-describedby={mode === 'up' ? 's-pass-hint' : undefined} />
               <button type="button" className="ad-pass__eye" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}><Eye open={!show} /></button>
             </div>
             {mode === 'up' && <span id="s-pass-hint" className="ad-auth__hint">At least 8 characters.</span>}
-          </div>
-          <button className="plate plate--go plate--lg ad-auth__go" type="submit" disabled={busy}>{busy ? 'One moment' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
+            {mode === 'in' && <button type="button" className="ad-textbtn" onClick={() => switchTo('forgot')}>Forgot your password?</button>}
+          </div>}
+          <button className="plate plate--go plate--lg ad-auth__go" type="submit" disabled={busy}>{busy ? 'One moment' : { in: 'Sign in', up: 'Create account', forgot: 'Send the link' }[mode]}</button>
           <p className={`ad-auth__msg${msg?.bad ? ' ad-auth__msg--bad' : ''}`} role="status">{msg?.text}</p>
           <p className="ad-auth__public"><a href="#map">See the public map</a> without an account.</p>
         </form>
@@ -685,14 +827,15 @@ function PublicMap({ focusId }) {
   useEffect(() => { if (!err?.retry) return; const t = setTimeout(load, 8000); return () => clearTimeout(t) }, [err])
   return (
     <div className="ad">
+      <Skip />
       <header className="ad-bar">
         <Logo />
         <nav className="ad-tabs" aria-label="App"><a href="#map" className="ad-tab" aria-current="page">Public map</a></nav>
         <a className="plate plate--go ad-go" href="#">Sign in to report</a>
       </header>
-      <main className="ad-main" id="main">
+      <main className="ad-main" id="main" tabIndex={-1}>
         {issues ? <MapView issues={issues} focusId={focusId} readOnly /> : (
-          <p className="ad-panel__empty" role="status">{err && !err.retry ? err.message : 'Loading the map. The server sleeps when nobody is using it, and can take a minute to wake.'}</p>
+          <p className="ad-panel__empty" role="status">{err && !err.retry ? err.message : 'Loading the map. The server sleeps when nobody is using it, and can take a minute to wake.'}{err && !err.retry && <> <button type="button" className="ad-textbtn" onClick={() => { setErr(null); load() }}>Try again</button></>}</p>
         )}
       </main>
     </div>
@@ -725,23 +868,26 @@ function Wait({ err, retrying, onRetry }) {
 
 // Live mode, admins only: everyone's role. Ward office accounts need a jurisdiction.
 const ROLE_NAMES = { ...ROLES, business: 'Business' }
-const initials = (u) => (u.full_name || u.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+const PLURAL = { citizen: 'citizens', authority: 'ward offices', admin: 'admins', business: 'businesses' }
 function PeopleView({ meId, say }) {
   const [users, setUsers] = useState(null)
   const [err, setErr] = useState('')
   const [draft, setDraft] = useState({})
+  const [saving, setSaving] = useState(null)
   const [q, setQ] = useState('')
   const wards = wardsList()
   useEffect(() => { listUsers().then(setUsers, (e) => setErr(e.message)) }, [])
   const edit = (u, k, v) => setDraft({ ...draft, [u.id]: { role: u.role, jurisdiction_id: u.jurisdiction_id ?? '', ...draft[u.id], [k]: v } })
   const save = async (u) => {
     const d = draft[u.id]
+    setSaving(u.id)
     try {
       const r = await setUserRole(u.id, d.role, d.role === 'authority' ? d.jurisdiction_id || null : null)
       setUsers(users.map((x) => (x.id === u.id ? { ...x, ...r } : x)))
       setDraft({ ...draft, [u.id]: undefined })
       say(`${u.full_name || u.email} is now ${ROLE_NAMES[r.role]}.`)
     } catch (e) { say(e.message) }
+    setSaving(null)
   }
   const needle = q.trim().toLowerCase()
   const shown = (users ?? []).filter((u) => !needle || `${u.full_name ?? ''} ${u.email}`.toLowerCase().includes(needle))
@@ -751,7 +897,7 @@ function PeopleView({ meId, say }) {
       <div className="ad-people__top">
         <div>
           <H1 id="pp-h" bn="মানুষ" en="People" />
-          {users && <p className="ad-people__sum ad-num">{users.length} {users.length === 1 ? 'account' : 'accounts'} · {count('admin')} admin · {count('authority')} ward office · {count('citizen')} citizen</p>}
+          {users && <p className="ad-people__sum ad-num">{users.length} {users.length === 1 ? 'account' : 'accounts'}: {Object.keys(PLURAL).filter(count).map((r) => `${count(r)} ${count(r) === 1 ? ROLE_NAMES[r].toLowerCase() : PLURAL[r]}`).join(', ')}</p>}
         </div>
         <label className="ad-search ad-people__search">
           <span className="visually-hidden">Find a person</span>
@@ -768,7 +914,7 @@ function PeopleView({ meId, say }) {
               const name = u.full_name || u.email
               return (
                 <li key={u.id} className="ad-person">
-                  <span className="ad-person__av" aria-hidden="true">{initials(u)}</span>
+                  <span className="ad-person__av" aria-hidden="true">{initials(name)}</span>
                   <span className="ad-person__who"><b>{name}{self && <span className="ad-person__you">You</span>}</b>{u.full_name && <span>{u.email}</span>}</span>
                   <label className="ad-person__field">
                     <span>Role</span>
@@ -776,18 +922,18 @@ function PeopleView({ meId, say }) {
                       {Object.entries(ROLE_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
                   </label>
-                  <label className="ad-person__field">
+                  {d.role === 'authority' ? (
+                    <label className="ad-person__field">
                     <span>Ward office</span>
-                    {d.role === 'authority' ? (
                       <select value={d.jurisdiction_id} onChange={(e) => edit(u, 'jurisdiction_id', e.target.value)} aria-label={`Ward office for ${name}`}>
                         <option value="">Choose a ward</option>
                         {wards.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                       </select>
-                    ) : <span className="ad-person__none">Not a ward office</span>}
-                  </label>
+                    </label>
+                  ) : <span className="ad-person__none" />}
                   <span className="ad-person__act">
                     {!self && draft[u.id] && (
-                      <button type="button" className="plate plate--go plate--sm" disabled={d.role === 'authority' && !d.jurisdiction_id} onClick={() => save(u)}>Save role</button>
+                      <button type="button" className="plate plate--go plate--sm" disabled={saving === u.id || (d.role === 'authority' && !d.jurisdiction_id)} onClick={() => save(u)}>Save role</button>
                     )}
                   </span>
                 </li>

@@ -2,6 +2,7 @@ from typing import Any, Optional
 from uuid import UUID
 
 import asyncpg
+from fastapi import HTTPException
 
 
 async def create_issue(
@@ -33,7 +34,26 @@ async def create_issue(
 
 
 async def get_issue(conn: asyncpg.Connection, issue_id: UUID) -> Optional[asyncpg.Record]:
-    return await conn.fetchrow("select * from issues where id = $1 and deleted_at is null", issue_id)
+    return await conn.fetchrow(
+        """
+        select i.*, 1 + (select count(*) from issues d where d.duplicate_of_issue_id = i.id) as report_count
+        from issues i where i.id = $1 and i.deleted_at is null
+        """,
+        issue_id,
+    )
+
+
+async def list_history(conn: asyncpg.Connection, issue_id: UUID) -> list[asyncpg.Record]:
+    return await conn.fetch(
+        "select to_status, note, created_at from issue_status_history where issue_id = $1 order by created_at",
+        issue_id,
+    )
+
+
+async def was_resolved_before(conn: asyncpg.Connection, issue_id: UUID) -> bool:
+    return await conn.fetchval(
+        "select exists(select 1 from issue_status_history where issue_id = $1 and to_status = 'resolved')", issue_id
+    )
 
 
 async def list_issues(
@@ -76,9 +96,14 @@ async def list_issues(
     where_sql = " and ".join(clauses)
     params.extend([limit, offset])
     query = f"""
-        select * from issues
+        select issues.*, 1 + coalesce(d.n, 0) as report_count
+        from issues
+        left join (
+            select duplicate_of_issue_id, count(*) as n from issues
+            where duplicate_of_issue_id is not null group by duplicate_of_issue_id
+        ) d on d.duplicate_of_issue_id = issues.id
         where {where_sql}
-        order by created_at desc
+        order by created_at desc, id
         limit ${len(params) - 1} offset ${len(params)}
     """
     return await conn.fetch(query, *params)
@@ -122,7 +147,7 @@ async def assign_authority(conn: asyncpg.Connection, issue_id: UUID, authority_i
 async def change_status(
     conn: asyncpg.Connection,
     issue_id: UUID,
-    from_status: Optional[str],
+    from_status: str,
     to_status: str,
     changed_by: Optional[UUID],
     note: Optional[str] = None,
@@ -130,7 +155,12 @@ async def change_status(
     """Writes the new status and the audit-trail row (§13's audit-log
     requirement) atomically."""
     async with conn.transaction():
-        await conn.execute("update issues set status = $2 where id = $1", issue_id, to_status)
+        # Only from the status the caller saw: of two clicks at once, the second gets a 409.
+        moved = await conn.execute(
+            "update issues set status = $2 where id = $1 and status = $3", issue_id, to_status, from_status
+        )
+        if moved == "UPDATE 0":
+            raise HTTPException(status_code=409, detail="Someone else has just moved this case. Reload to see it.")
         await conn.execute(
             """
             insert into issue_status_history (issue_id, from_status, to_status, changed_by, note)
@@ -261,10 +291,19 @@ async def resolve_dispute(conn: asyncpg.Connection, dispute_id: UUID, status: st
     )
 
 
-async def has_prior_report_in_category(conn: asyncpg.Connection, reporter_id: UUID, category_id: UUID) -> bool:
+async def has_prior_report_in_category(
+    conn: asyncpg.Connection, reporter_id: UUID, category_id: UUID, issue_id: UUID
+) -> bool:
+    """Another report of theirs that cleared the gate; `issue_id` is the one being judged now."""
     row = await conn.fetchrow(
-        "select 1 from issues where reporter_id = $1 and category_id = $2 limit 1",
+        """
+        select 1 from issues
+        where reporter_id = $1 and category_id = $2 and id <> $3
+          and status in ('verified', 'assigned', 'in_progress', 'resolved', 'reopened')
+        limit 1
+        """,
         reporter_id,
         category_id,
+        issue_id,
     )
     return row is not None

@@ -1,5 +1,6 @@
 """§9.4 — Service Marketplace (Bidding + Commission)."""
 
+from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 
@@ -36,7 +37,8 @@ async def submit_bid(
     lead = await marketplace_repo.get_lead(conn, lead_id)
     if lead is None:
         raise HTTPException(status_code=404, detail="Lead not found")
-    if lead["status"] != "open":
+    # the nightly job closes leads; don't take late bids until it has run
+    if lead["status"] != "open" or lead["bidding_closes_at"] <= datetime.now(timezone.utc):
         raise HTTPException(status_code=409, detail="Bidding is not open on this lead")
 
     return await marketplace_repo.create_bid(conn, lead_id, business_id, proposed_amount, eta_days, message)

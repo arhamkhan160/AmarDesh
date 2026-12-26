@@ -1,10 +1,12 @@
 """§12.2 — POST /analyze, internal-only (§3: ai-engine-service is never
 routed through the public gateway)."""
 
+import io
 from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
+from PIL import Image
 
 from app.dependencies import get_conn
 from app.repositories import categories_repo, media_repo
@@ -35,11 +37,14 @@ async def analyze(body: AnalyzeRequest, conn=Depends(get_conn)):
 
     image_bytes = image_response.content
 
-    result = classify(image_bytes, [slug for _, slug in categories], claimed_slug)
-    embedding = compute_embedding(image_bytes)
-    phash = compute_phash(image_bytes)
+    try:
+        result = classify(image_bytes, [slug for _, slug in categories], claimed_slug)
+        embedding = compute_embedding(image_bytes)
+        phash = compute_phash(image_bytes)
+    except (OSError, Image.DecompressionBombError) as exc:  # PIL: not an image, or cut short
+        raise HTTPException(status_code=422, detail="media_url is not a readable image") from exc
 
-    duplicate_match = await media_repo.find_nearest_by_embedding(conn, embedding)
+    duplicate_match = await media_repo.find_nearest_by_embedding(conn, embedding, body.latitude, body.longitude)
     is_duplicate = duplicate_match is not None
     duplicate_of_issue_id = duplicate_match[0] if duplicate_match else None
 
@@ -61,10 +66,6 @@ async def analyze(body: AnalyzeRequest, conn=Depends(get_conn)):
 
 
 def _has_exif(image_bytes: bytes) -> bool:
-    import io
-
-    from PIL import Image
-
     try:
         image = Image.open(io.BytesIO(image_bytes))
         return bool(getattr(image, "_getexif", lambda: None)())

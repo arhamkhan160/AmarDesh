@@ -3,11 +3,13 @@ routing, §7 AI content-validity gate, §8 state transitions and their reward/
 trust/notification side effects. Routers stay thin; all of this business
 logic lives here per the repository/service/controller split (§1)."""
 
+import logging
 from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
 
 import asyncpg
+import httpx
 from fastapi import HTTPException
 
 from app.repositories import categories_repo, issues_repo, review_queue_repo
@@ -16,6 +18,8 @@ from app.services.form_validation import FormValidationError, validate_structure
 from app.services.gate import evaluate_gate
 from app.services.issue_lifecycle import ALLOWED_TRANSITIONS, is_valid_transition, sla_window_for_severity
 from shared.auth import CurrentUser
+
+logger = logging.getLogger(__name__)
 
 # From-statuses a citizen/authority/admin may move an issue out of via the
 # generic PATCH /issues/{id}/status endpoint. `submitted`/`ai_processing`/
@@ -53,7 +57,15 @@ async def submit_issue(conn: asyncpg.Connection, reporter: CurrentUser, payload)
 
     await issues_repo.change_status(conn, issue["id"], "submitted", "ai_processing", None)
 
-    ai_result = await ai_gate_client.analyze(payload.media_url, payload.latitude, payload.longitude, payload.category_id)
+    try:
+        ai_result = await ai_gate_client.analyze(
+            payload.media_url, payload.latitude, payload.longitude, payload.category_id
+        )
+    except httpx.HTTPError:
+        # The report is already saved. With no AI verdict (engine asleep, photo unreadable) confidence
+        # is 0, which sends it to a person; failing here would strand it and invite a second report.
+        logger.warning("ai gate unavailable for issue=%s, sending to review", issue["id"], exc_info=True)
+        ai_result = {}
 
     fraud_score = float(ai_result.get("fraud_score", 0.0))
     is_duplicate = bool(ai_result.get("is_duplicate", False))
@@ -121,7 +133,7 @@ async def _handle_auto_fraud_reject(conn: asyncpg.Connection, reporter_id: UUID)
     row = await conn.fetchrow(
         "select count(*) as n from issues where reporter_id = $1 and status = 'rejected'", reporter_id
     )
-    if row["n"] >= 2:
+    if row["n"] >= 3:  # this one included
         await rewards_client.record_trust_event(reporter_id, "report_fraudulent")
     else:
         await rewards_client.record_trust_event(reporter_id, "report_auto_rejected")
@@ -142,7 +154,7 @@ async def _apply_verified_side_effects(
 
     await rewards_client.award_points(reporter_id, "report_submitted", issue_id)
 
-    has_prior = await issues_repo.has_prior_report_in_category(conn, reporter_id, category_id)
+    has_prior = await issues_repo.has_prior_report_in_category(conn, reporter_id, category_id, issue_id)
     if not has_prior:
         await rewards_client.award_points(reporter_id, "first_report_in_category", issue_id)
 
@@ -159,6 +171,7 @@ async def resolve_review(
     decision: str,
     category_id_override: Optional[UUID],
     reviewer: CurrentUser,
+    note: Optional[str] = None,
 ) -> asyncpg.Record:
     if review_row["status"] != "pending":
         raise HTTPException(status_code=409, detail="This review item was already resolved")
@@ -168,22 +181,25 @@ async def resolve_review(
         raise HTTPException(status_code=404, detail="Issue not found")
 
     if decision == "approve":
-        await issues_repo.change_status(conn, issue["id"], "pending_review", "verified", reviewer.id)
+        await issues_repo.change_status(conn, issue["id"], "pending_review", "verified", reviewer.id, note)
         await review_queue_repo.resolve(conn, review_row["id"], "approved", reviewer.id)
         await _apply_verified_side_effects(conn, issue["id"], issue["reporter_id"], issue["category_id"], issue["severity_score"])
 
     elif decision == "reject":
-        await issues_repo.change_status(conn, issue["id"], "pending_review", "rejected", reviewer.id)
+        await issues_repo.change_status(conn, issue["id"], "pending_review", "rejected", reviewer.id, note)
         await review_queue_repo.resolve(conn, review_row["id"], "rejected", reviewer.id)
         await rewards_client.award_points(issue["reporter_id"], "report_rejected", issue["id"])
         await rewards_client.record_trust_event(issue["reporter_id"], "report_rejected_by_reviewer", issue["id"])
-        await notification_client.notify(issue["reporter_id"], "issue_rejected", payload={"reason": "reviewer_rejected"})
+        await notification_client.notify(issue["reporter_id"], "issue_rejected", payload={"reason": note or "reviewer_rejected"})
 
     elif decision == "recategorize":
         if category_id_override is None:
             raise HTTPException(status_code=422, detail="category_id is required when recategorizing")
+        category = await categories_repo.get(conn, category_id_override)
+        if category is None or not category["is_active"]:
+            raise HTTPException(status_code=404, detail="Unknown or inactive category")
         await issues_repo.set_category(conn, issue["id"], category_id_override)
-        await issues_repo.change_status(conn, issue["id"], "pending_review", "verified", reviewer.id)
+        await issues_repo.change_status(conn, issue["id"], "pending_review", "verified", reviewer.id, note)
         await review_queue_repo.resolve(conn, review_row["id"], "recategorized", reviewer.id)
         await _apply_verified_side_effects(conn, issue["id"], issue["reporter_id"], category_id_override, issue["severity_score"])
 
@@ -206,6 +222,7 @@ async def apply_status_transition(
             status_code=409, detail=f"Invalid transition: {current_status} -> {new_status}"
         )
 
+    resolved_before = new_status == "resolved" and await issues_repo.was_resolved_before(conn, issue["id"])
     await issues_repo.change_status(conn, issue["id"], current_status, new_status, actor.id, note)
 
     if new_status == "assigned":
@@ -220,8 +237,9 @@ async def apply_status_transition(
             await issues_repo.resolve_dispute(conn, dispute["id"], "upheld", actor.id)
 
     elif new_status == "resolved":
-        await rewards_client.award_points(issue["reporter_id"], "report_resolved", issue["id"])
-        await rewards_client.record_trust_event(issue["reporter_id"], "report_resolved", issue["id"])
+        if not resolved_before:  # §10.2: once per issue, however often it is reopened
+            await rewards_client.award_points(issue["reporter_id"], "report_resolved", issue["id"])
+            await rewards_client.record_trust_event(issue["reporter_id"], "report_resolved", issue["id"])
         await notification_client.notify(issue["reporter_id"], "issue_resolved", channel="sms")
         for upvoter_id in await issues_repo.list_upvoter_ids(conn, issue["id"]):
             await notification_client.notify(upvoter_id, "issue_resolved")
@@ -230,6 +248,8 @@ async def apply_status_transition(
 
 
 async def cast_vote(conn: asyncpg.Connection, issue: asyncpg.Record, voter: CurrentUser, vote_type: str) -> None:
+    if issue["reporter_id"] == voter.id:  # §10.2: "a vote on someone else's report"
+        raise HTTPException(status_code=403, detail="You can't vote on your own report")
     inserted = await issues_repo.add_vote(conn, issue["id"], voter.id, vote_type)
     if not inserted:
         raise HTTPException(status_code=409, detail="You have already voted on this issue")
@@ -254,8 +274,9 @@ async def add_dispute(conn: asyncpg.Connection, issue: asyncpg.Record, citizen: 
     if issue["status"] != "resolved":
         raise HTTPException(status_code=409, detail="Only a resolved issue can be disputed")
 
-    dispute = await issues_repo.create_dispute(conn, issue["id"], citizen.id, reason)
-    await issues_repo.change_status(conn, issue["id"], "resolved", "reopened", citizen.id, note=reason)
+    async with conn.transaction():
+        dispute = await issues_repo.create_dispute(conn, issue["id"], citizen.id, reason)
+        await issues_repo.change_status(conn, issue["id"], "resolved", "reopened", citizen.id, note=reason)
 
     if issue["assigned_authority_id"]:
         await notification_client.notify(issue["assigned_authority_id"], "issue_reopened")

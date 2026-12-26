@@ -3,19 +3,19 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.dependencies import get_conn
+from app.dependencies import current_business_id, get_conn
 from app.schemas import AdCampaignCreate, AdCampaignStatusUpdate, AdImpressionCreate
 from app.services import ad_service
-from shared.auth import CurrentUser, get_current_user_optional, require_roles
+from shared.auth import CurrentUser, get_current_user_optional
 
 router = APIRouter(tags=["ads"])
 
 
 @router.post("/ad-campaigns", status_code=201)
 async def create_campaign(
-    body: AdCampaignCreate, conn=Depends(get_conn), business: CurrentUser = Depends(require_roles("business"))
+    body: AdCampaignCreate, conn=Depends(get_conn), business_id: UUID = Depends(current_business_id)
 ):
-    campaign = await ad_service.create_campaign(conn, business.id, body)
+    campaign = await ad_service.create_campaign(conn, business_id, body)
     return dict(campaign)
 
 
@@ -24,9 +24,9 @@ async def update_campaign(
     campaign_id: UUID,
     body: AdCampaignStatusUpdate,
     conn=Depends(get_conn),
-    business: CurrentUser = Depends(require_roles("business")),
+    business_id: UUID = Depends(current_business_id),
 ):
-    campaign = await ad_service.update_campaign_status(conn, campaign_id, business.id, body.status)
+    campaign = await ad_service.update_campaign_status(conn, campaign_id, business_id, body.status)
     return dict(campaign)
 
 

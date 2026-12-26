@@ -125,7 +125,14 @@ async def list_snapshots(
     period_type: Optional[str],
     subject_type: Optional[str],
 ) -> list[asyncpg.Record]:
-    clauses = ["1=1"]
+    # Past weeks and months stay in the table; the board is the current one.
+    clauses = [
+        """period_start = (
+            select max(l.period_start) from leaderboard_snapshots l
+            where l.jurisdiction_id = s.jurisdiction_id and l.period_type = s.period_type
+              and l.subject_type = s.subject_type
+        )"""
+    ]
     params: list = []
 
     def add(clause: str, value) -> None:
@@ -141,7 +148,7 @@ async def list_snapshots(
 
     where_sql = " and ".join(clauses)
     return await conn.fetch(
-        f"select * from leaderboard_snapshots where {where_sql} order by rank asc", *params
+        f"select * from leaderboard_snapshots s where {where_sql} order by rank asc", *params
     )
 
 

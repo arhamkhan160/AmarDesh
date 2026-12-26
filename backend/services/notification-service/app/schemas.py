@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -24,7 +24,7 @@ class NotificationOut(BaseModel):
 
 
 class PreferenceUpdate(BaseModel):
-    channel: str
+    channel: Literal["push", "sms", "email"]
     category: str
     enabled: bool
 

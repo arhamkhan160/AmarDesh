@@ -63,8 +63,10 @@ test('full lifecycle: report, start work, resolve, citizen sees it', async ({ pa
 test('reject then reopen an issue', async ({ page }) => {
   await open(page, 'authority', 'issues/2040')
   await page.locator('.ad-detail').getByRole('button', { name: 'Reject' }).click()
+  await page.getByLabel('Reason, sent to the reporter').selectOption('Already fixed.')
+  await page.locator('.ad-detail').getByRole('button', { name: 'Reject report' }).click()
   await expect(page.locator('.ad-steps li')).toHaveText(['Rejected'])
-  await expect(page.locator('.ad-thread p').last()).toHaveText('Not a public issue.')
+  await expect(page.locator('.ad-thread p').last()).toHaveText('Already fixed.')
   await page.locator('.ad-detail').getByRole('button', { name: 'Reopen' }).click()
   await expect(page.locator('.ad-facts .ad-chip')).toHaveText('Pending')
   await expect(page.locator('.ad-thread p').last()).toHaveText('Reopened for review.')
@@ -82,6 +84,7 @@ test('rejected counter tracks rejections', async ({ page }) => {
   await open(page, 'authority')
   await expect(page.getByText('1 rejected')).toBeVisible()
   await card(page, 'pending', 'Rubbish pile on the corner').getByRole('button', { name: 'Reject' }).click()
+  await page.getByRole('button', { name: 'Reject report' }).click()
   await expect(page.getByText('2 rejected')).toBeVisible()
 })
 

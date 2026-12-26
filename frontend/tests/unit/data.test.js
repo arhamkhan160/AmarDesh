@@ -1,7 +1,7 @@
 // Boundary-value tests for the pure logic in src/app/data.js. Run: npm run test:unit
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CATEGORIES, STATUSES, SEED, timeAgo, sevLevel } from '../../src/app/data.js'
+import { CATEGORIES, STATUSES, SEED, timeAgo, since, sevLevel, initials } from '../../src/app/data.js'
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString()
 const S = 1000, M = 60 * S, H = 60 * M
@@ -24,8 +24,18 @@ test('timeAgo boundaries', () => {
 })
 
 test('sevLevel boundaries', () => {
-  const cases = [[0, 'low'], [4.49, 'low'], [4.5, 'medium'], [6.99, 'medium'], [7, 'high'], [10, 'high']]
+  const cases = [[null, 'none'], [0, 'low'], [4.49, 'low'], [4.5, 'medium'], [6.99, 'medium'], [7, 'high'], [10, 'high']]
   for (const [s, want] of cases) assert.equal(sevLevel(s), want, `score ${s}`)
+})
+
+test('since reads as a sentence', () => {
+  assert.equal(since(ago(0)), 'just now')
+  assert.equal(since(ago(4 * M)), '4m ago')
+})
+
+test('initials keep whole characters', () => {
+  const cases = [['Rahim Uddin', 'RU'], ['jo@x.example', 'JX'], ['😀 Jo', 'J'], ['মোহাম্মদ আলী', 'মোআ'], ['T', 'T']]
+  for (const [name, want] of cases) assert.equal(initials(name), want, name)
 })
 
 test('seed data is valid', () => {

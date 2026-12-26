@@ -75,6 +75,11 @@ jobs:
           docker run --rm --network ci -v "$PWD/backend/tests:/tests:ro" \
             -e SUPABASE_JWT_SECRET="$JWT_SECRET" -e MEDIA_URL=http://img:8000/issues/pothole.jpg \
             "ghcr.io/${GITHUB_REPOSITORY,,}-issues-service:$GITHUB_SHA" python /tests/e2e_rate_limit.py
+      - name: Every route of every service (happy path, bad input, wrong role)
+        run: |
+          docker run --rm --network ci -v "$PWD/backend/tests:/tests:ro" \
+            -e SUPABASE_JWT_SECRET="$JWT_SECRET" -e DATABASE_URL=postgresql://postgres:test@db:5432/test \
+            "ghcr.io/${GITHUB_REPOSITORY,,}-issues-service:$GITHUB_SHA" python /tests/e2e_services.py
       - name: Service logs
         if: failure()
         run: for c in db $(cut -d' ' -f1 services.txt 2>/dev/null); do echo "== $c"; docker logs "$c" 2>&1 | tail -50; done

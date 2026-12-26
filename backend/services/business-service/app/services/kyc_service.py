@@ -26,7 +26,7 @@ async def set_verification(conn: asyncpg.Connection, business_id: UUID, status: 
             """
             insert into business_merits (business_id, merit_type, expires_at, metadata)
             values ($1, 'verified', null, '{}')
-            on conflict (business_id, merit_type, expires_at) do nothing
+            on conflict do nothing
             """,
             business_id,
         )
