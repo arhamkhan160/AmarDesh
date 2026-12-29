@@ -7,6 +7,7 @@ from app.routers import ads, businesses, internal, marketplace, reviews, sponsor
 from shared.db import close_pool, init_pool
 from shared.errors import add_db_error_handlers
 from shared.logging_config import setup_logging
+from shared.metrics import add_metrics
 
 setup_logging()
 
@@ -22,6 +23,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="business-service", lifespan=lifespan)
 add_db_error_handlers(app)
+add_metrics(app)
 
 app.include_router(businesses.router)
 app.include_router(sponsorships.router)

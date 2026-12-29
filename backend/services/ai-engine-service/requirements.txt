@@ -9,3 +9,4 @@ pgvector==0.3.4
 numpy==1.26.4
 Pillow==10.4.0
 onnxruntime==1.19.2
+prometheus-fastapi-instrumentator==7.1.0
