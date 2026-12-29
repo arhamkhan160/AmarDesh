@@ -1,5 +1,7 @@
 x-service-env: &service-env
   env_file: .env
+  environment:
+    ENABLE_METRICS: "true"
   restart: unless-stopped
 
 services:
@@ -69,3 +71,30 @@ services:
       dockerfile: services/analytics-service/Dockerfile
     ports:
       - "8006:8000"
+
+  # Monitoring, only with: docker compose --profile monitoring up
+  # Grafana http://localhost:3001 (no login, view only), Prometheus http://localhost:9090
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/services.json
+    volumes:
+      - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./monitoring/grafana-dashboards.yml:/etc/grafana/provisioning/dashboards/files.yml:ro
+      - ./monitoring/services.json:/etc/grafana/dashboards/services.json:ro
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      - prometheus

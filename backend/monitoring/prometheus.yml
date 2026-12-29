@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: ai-engine-service
+    static_configs:
+      - targets: ["ai-engine-service:8000"]
+  - job_name: analytics-service
+    static_configs:
+      - targets: ["analytics-service:8000"]
+  - job_name: business-service
+    static_configs:
+      - targets: ["business-service:8000"]
+  - job_name: issues-service
+    static_configs:
+      - targets: ["issues-service:8000"]
+  - job_name: notification-service
+    static_configs:
+      - targets: ["notification-service:8000"]
+  - job_name: rewards-service
+    static_configs:
+      - targets: ["rewards-service:8000"]
